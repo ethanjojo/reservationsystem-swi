@@ -37,6 +37,8 @@ jobs:
         run: node scripts/verify.mjs --skip-install
       - name: Mutation check F1 (reservation_no_overlap '[]' mutant must be killed)
         run: node scripts/mutation-check.mjs
+      - name: Mutation check F3 (DD-05 error order mutants must be killed)
+        run: node scripts/mutation-check-f3.mjs
       - uses: actions/upload-artifact@v4
         if: always()
         with:

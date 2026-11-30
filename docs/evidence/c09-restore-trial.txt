@@ -1,0 +1,17 @@
+C09 restore trial (pg_dump -Fc -> pg_restore into a NEW database on the same dev server; dev DB read only)
+restore trial 2026-12-01T00:43:31+01:00 | commit ba0fc0f | PostgreSQL 17.9 on x86_64-pc-l
+-- source: reservations|outbox|migrations|md5
+22|13|5|a2158077e9d7eca178330e54264ea94a
+dump ok
+DROP DATABASE
+NOTICE:  database "bookerdoc_restore_trial" does not exist, skipping
+CREATE DATABASE
+restore ok
+-- restored: reservations|outbox|migrations|md5
+22|13|5|a2158077e9d7eca178330e54264ea94a
+-- constraint in restored DB
+EXCLUDE USING gist ("doctorId" WITH =, tstzrange("startsAt", "endsAt", '[)'::text) WITH &&) WHERE ((status = 'CONFIRMED'::"ReservationStatus"))
+DROP DATABASE
+cleaned
+
+Limit: not a disaster recovery of a lost volume, not tested on another machine; data is synthetic dev data (22 reservations, 13 outbox rows).

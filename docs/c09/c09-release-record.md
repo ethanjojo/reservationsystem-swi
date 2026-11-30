@@ -15,7 +15,7 @@ složená a jako taková označená. Neobsahuje nic, co by tým nerozhodl.
 | --- | --- |
 | **Rozhodnutí** | ACCEPT F1, F2, F3 (VERIFIED FINDING), owner Štěpán Rychlý |
 | **Before** | `1b3c1fb` = tag `c05-detailed-design` (assessed baseline C06): 120/120 integration, 72/72 unit |
-| **After (RC)** | `<RC commit>` na `master` po PR #12 a PR #13; tag `c09-rc1` (doplnit po ověření) |
+| **After (RC)** | `ba0fc0f` na `master` po PR #16 (RC identita: [manifest](rc-manifest.md)); tag `c09-rc1` (lokální anotovaný tag na `ba0fc0f`, push provede tým) |
 | **F1** | AC: sousední `[start,end)` CONFIRMED nekolidují, překryv → 409, autoritativně `reservation_no_overlap`. Mutant `'[]'` musí shodit testy |
 | **F2** | AC: C03 G2/G3/H1/H2 a ADR-007 odpovídají call path (`reservationLifecycle.evaluate`, 2 průchody) |
 | **F3** | AC: pořadí chyb DD-05 (INVALID_STATE před START_MUST_BE_FUTURE před OUTSIDE_WORKING_WINDOW) hlídá test C05-12 |
@@ -39,10 +39,10 @@ Ověřit: `git diff --stat 1b3c1fb..<RC> -- apps apps/api/prisma docs`.
 
 | Položka | Hodnota |
 | --- | --- |
-| Reviewer | Daniel Krásný (autor oprav F1–F3 je Š. Rychlý) |
-| Zpochybněný předpoklad | NOT RUN — doplní reviewer. Návrh otázek: (a) čte F1 test uložený stav v samostatném čtení? (b) odpovídá pořadí C05-12 DD-05? (c) přidaly `GET /reservations` a `GET /doctors` autorizaci BR-05 (scope podle aktora)? |
-| Disposition | NOT RUN |
-| Odkaz | NOT RUN (komentář v PR) |
+| Reviewer | Plánováno: Daniel Krásný. **Skutečně:** na PR #14 (autor Daniel Krásný) je GitHub review `APPROVED` od uživatele ethanjojo (J. Horák), 2026-11-30, **bez textu**. Obdobně PR #15 a #16 |
+| Zpochybněný předpoklad | NOT RUN — v approvalu žádný zapsaný předpoklad ani otázka. K doplnění reviewerem (a ne autorem). Návrh otázek: (a) čte F1 test uložený stav v samostatném čtení? (b) odpovídá pořadí C05-12 DD-05? (c) přidaly `GET /reservations` a `GET /doctors` autorizaci BR-05 (scope podle aktora)? |
+| Disposition | APPROVED bez komentáře (PR #14 mergnut 2026-11-30). Obsahová disposition k otázkám (a)–(c) NOT RUN |
+| Odkaz | https://github.com/ethanjojo/reservationsystem-swi/pull/14 |
 
 ## 3. Testy (expected před během, actual po běhu)
 
@@ -74,13 +74,13 @@ uložený stav se čte samostatným dotazem. Reálné doručení e-mailu: **NOT 
 - CI `.github/workflows/ci.yml` (Project checks): běží na push do `master`, `codex/**`, `feat/**`, `fix/**` a na všechny PR,
   spouští `verify.mjs` a F1 `mutation-check.mjs`, nahrává log jako artefakt. Před C09 běžel jen typecheck, `npm test`,
   build a webové testy se nespouštěly.
-- Omezení: F3 mutanty jsou ruční. Lokální `verify.mjs` exit 0. Run URL a exit status CI: NOT RUN (workflow dosud nepoběžel, doplnit po prvním běhu na PR).
+- F3 mutanty jsou nově skript `scripts/mutation-check-f3.mjs` (lokální běh na `ba0fc0f`: M1 a M2 killed, soubor obnoven, 75/75 po obnově; zapojení do CI je až v této větvi změn, poběží po merge). Lokální `verify.mjs` exit 0. CI ověřeno přes GitHub API 2026-12-01: `push master` `ba0fc0f` = success ([run 46537548067](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067): `verify` + F1 mutation check + upload artefaktu `c09-verify-log`). Předtím PR runy na `7afd3fc` (C09) success ([46527995652](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46527995652)).
 
 ## 5. Nezávislá reprodukce (čistý checkout)
 
 Reproducer: Daniel Krásný, vlastní stroj, nový adresář. Postup: [README, sekce C09](../../README.md#c09--čistý-checkout-a-release-candidate).
 Záznam: `docs/evidence/c09-clean-checkout-<os>.txt` (šablona: [c09-clean-checkout-TEMPLATE.txt](../evidence/c09-clean-checkout-TEMPLATE.txt)).
-Výsledek: **NOT RUN** (lokální běh autora v §3 se nepočítá jako nezávislá reprodukce). Nezdokumentovaná lokální oprava = první pokus selhal a README se doplní.
+Výsledek: **PASS s omezením** na `ba0fc0f`, viz [c09-clean-checkout-linux.txt](../evidence/c09-clean-checkout-linux.txt): nový klon, Node 24, `verify.mjs`, mutation check a smoke prošly. Omezení: spustil Claude Code na stroji D. Krásného, klon z lokálního repo, stejný Docker engine; není to čistý cizí stroj. Web smoke (krok 9) NOT RUN. (Lokální běh autora v §3 se nepočítá jako nezávislá reprodukce.) Nezdokumentovaná lokální oprava = první pokus selhal a README se doplní.
 
 ## 6. Identita release a rollback
 
@@ -90,7 +90,7 @@ Viz [rc-manifest.md](rc-manifest.md).
 
 | | |
 | --- | --- |
-| Stav | **HOLD** (předběžně): lokální běh autora je zelený, ale chybí CI běh, nezávislý čistý checkout a review. Cíl po důkazech: CONDITIONAL (I-02, I-03 zůstávají otevřené) |
+| Stav | **CONDITIONAL (navrženo, tým potvrdí)**. Důkazy: CI zelené na `ba0fc0f`, čistý checkout PASS s omezením, review APPROVED (bez obsahu). Podmínky zůstávají: I-02, I-03, review bez zapsaných otázek, RC tag a hashe nejsou, restore dat NOT VERIFIED |
 | Owner | navrženo: Štěpán Rychlý (tým potvrdí) |
-| Chybějící důkazy | CI běh, čistý checkout, review (§2), mutanty F3 na RC, schválení spec v0.2 (I-02), C04 (I-03) |
+| Chybějící důkazy | obsahová disposition review (§2), běh F3 skriptu v CI po merge, push tagu `c09-rc1`, schválení spec v0.2 (I-02), C04 (I-03) |
 | Změna rozhodnutí | zelený `verify.mjs` na RC commitu v CI + log z čistého checkoutu + review disposition |

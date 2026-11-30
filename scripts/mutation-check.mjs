@@ -1,7 +1,7 @@
 // C09: repeatable F1 mutation check (C06 finding F1). Test DB only.
 // Replaces reservation_no_overlap with the '[]' mutant, expects the API integration suite to FAIL
 // (>=2 failing tests), then restores '[)' and verifies it with pg_get_constraintdef.
-// F3 mutants M1/M2 edit lifecycle.ts and stay manual (see docs/evidence/c07-c06-findings-verification.txt).
+// F3 mutants (edit lifecycle.ts, no DB) are in scripts/mutation-check-f3.mjs.
 import { spawnSync } from "node:child_process";
 import { fileURLToPath } from "node:url";
 import { createRequire } from "node:module";
