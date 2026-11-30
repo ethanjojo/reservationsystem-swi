@@ -8,6 +8,7 @@ Normativní chování je stále [Specification Baseline v0.2](docs/c02/v02.md). 
 
 ## Dokumentace podle etap
 
+- C11: [Plán validace A–D (připraveno, bez výsledků)](docs/evidence-and-evolution.md#c11--plán-validace-ad).
 - C09: [release record](docs/c09/c09-release-record.md), [RC manifest](docs/c09/rc-manifest.md), [čistý checkout](#c09--čistý-checkout-a-release-candidate).
 - C08: [Technical Design Review](docs/c08/technical-design-review.md), [Project Status Report (PPTX)](docs/c08/C08_Project_Status_BookerDoc.pptx), [registr rizik](docs/evidence-and-evolution.md#registr-rizik--c07c08).
 - C06/C07: [assessment týmu Holy Trio s naším vypořádáním](docs/c06/assessment-holy-trio.md) a [ověření nálezů F1–F3](docs/evidence-and-evolution.md#c07--vypořádání-c06-findings).
