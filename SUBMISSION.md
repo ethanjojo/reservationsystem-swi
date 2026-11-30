@@ -6,7 +6,7 @@
 
 - Project / reservation domain: BookerDoc, rezervace termínů u lékařů
 - Team / exercise group: TODO(tým: skupina cvičení)
-- Members (name, student ID): Jan Horák (TODO ID), Štěpán Rychlý (TODO ID), Daniel Krásný (TODO ID)
+- Members (name, student ID): Jan Horák (HOR0590), Štěpán Rychlý (RYC0095), Daniel Krásný (KRA0718)
 - Repository URL: https://github.com/ethanjojo/reservationsystem-swi
 - Final submitted commit/tag: TODO(tým): commit master po všech PR; `c09-rc1` zatím nevytvořen. Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt))
 - Build, run, test instructions: [README.md](README.md), sekce „Spuštění“ a „C09 — čistý checkout“; jeden příkaz `node scripts/verify.mjs`
