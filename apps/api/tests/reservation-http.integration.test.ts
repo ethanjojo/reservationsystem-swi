@@ -381,3 +381,31 @@ describe("Frontend read endpoints", () => {
     expect((await get("/reservations", "other-doctor").expect(200)).body).toEqual([]);
   });
 });
+
+describe("C10 operational logging", () => {
+  const sink = () => { const lines: unknown[][] = []; return { lines, logger: { error: (...args: unknown[]) => { lines.push(args); } } }; };
+  it("a technical failure logs time, operation, failure type and outcome, and leaks no secret", async () => {
+    const { lines, logger } = sink();
+    const broken = new Proxy(db, { get: (target, key) => key === "$transaction"
+      ? () => Promise.reject(Object.assign(new Error("connect ECONNREFUSED patient@example.test"), { code: "ECONNREFUSED" }))
+      : Reflect.get(target, key) }) as typeof db;
+    const failing = createApp({ db: broken, logger, actors: new Map([["secret-token", { role: "patient" as const, id: patientId }]]) });
+    const res = await request(failing).post(`/reservations/${randomUUID()}/confirm`).set("Authorization", "Bearer secret-token").expect(500);
+    expect(res.body).toEqual({ error: { code: "INTERNAL_ERROR" } });
+    expect(lines).toHaveLength(1);
+    const entry = JSON.parse(lines[0]![0] as string);
+    expect(entry).toMatchObject({ event: "request_failed", operation: "POST /reservations/:id/confirm",
+      failureType: "ECONNREFUSED", outcome: "500 INTERNAL_ERROR" });
+    expect(Number.isNaN(Date.parse(entry.time))).toBe(false);
+    expect(JSON.stringify(lines)).not.toMatch(/secret-token|patient@example\.test|ECONNREFUSED patient/);
+  });
+  it("an ordinary business conflict (409) writes no log entry", async () => {
+    const { lines, logger } = sink();
+    const quietApp = createApp({ db, now: () => instant, logger, actors: new Map([["patient", { role: "patient" as const, id: patientId }]]) });
+    const first = (await request(quietApp).post("/reservations").set("Authorization", "Bearer patient").send(payload()).expect(201)).body;
+    const second = (await request(quietApp).post("/reservations").set("Authorization", "Bearer patient").send(payload()).expect(201)).body;
+    await request(quietApp).post(`/reservations/${first.id}/confirm`).set("Authorization", "Bearer patient").expect(200);
+    await request(quietApp).post(`/reservations/${second.id}/confirm`).set("Authorization", "Bearer patient").expect(409);
+    expect(lines).toEqual([]);
+  });
+});

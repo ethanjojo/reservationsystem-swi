@@ -1,0 +1,20 @@
+C09 — čistý checkout (zkopíruj jako c09-clean-checkout-<os>.txt a vyplň SKUTEČNÝ výsledek)
+Reproducer: Daniel Krásný          Datum:
+Commit / tag:                      Adresář (nový, prázdný):
+OS:                                node -v (musí být 24.x):          npm -v:
+Docker (docker version, Server):   Proměnné (bez tajných hodnot):    .env z .env.example beze změn? ANO/NE
+
+Příkazy a výsledek (exit code, klíčový řádek výstupu):
+ 1 git clone <repo> && cd <repo> && git checkout <RC>        :
+ 2 npm ci                                                      :
+ 3 cp .env.example .env                                        :
+ 4 docker compose up -d --wait                                 :
+ 5 npm run db:migrate && npm run db:seed                       :
+ 6 node scripts/verify.mjs --skip-install                      :
+ 7 node scripts/mutation-check.mjs                             :
+ 8 smoke: npm run start -w @bookerdoc/api ; npm run demo:c02   :
+ 9 smoke web: npm run dev:web (otevřít http://127.0.0.1:5173)  :
+
+Nezdokumentované zásahy (každý = README oprava + nový pokus): žádné / popis
+Blocker (příčina, další krok):
+Výsledek: PASS / FAIL / BLOCKED

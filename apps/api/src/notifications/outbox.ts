@@ -1,4 +1,5 @@
 import type { Prisma, PrismaClient } from "../generated/prisma/client.js";
+import { failureType, logEvent } from "../ops-log.js";
 import type { NotificationService, ReservationConfirmation } from "./notification-service.js";
 
 /**
@@ -58,14 +59,23 @@ export async function dispatchPendingNotifications(db: PrismaClient, notificatio
 
 /** Runtime activity in the API process (G4); runs never overlap. */
 export function startOutboxDispatcher(db: PrismaClient, notifications: NotificationService,
-  { intervalMs = 2_000, ...options }: DispatchOptions & { intervalMs?: number } = {}) {
+  { intervalMs = 2_000, opsLog = console, ...options }: DispatchOptions & { intervalMs?: number; opsLog?: Pick<Console, "error" | "info"> } = {}) {
   let running: Promise<unknown> = Promise.resolve();
   let busy = false;
+  let failing = false; // log only state changes: a DB outage must not print one entry every interval
   const timer = setInterval(() => {
     if (busy) return;
     busy = true;
     running = dispatchPendingNotifications(db, notifications, options)
-      .catch(error => console.error({ event: "outbox_dispatch_error", error }))
+      .then(() => {
+        if (failing) { failing = false; logEvent(opsLog.info.bind(opsLog), "outbox_dispatch_recovered"); }
+      })
+      .catch(error => {
+        if (failing) return;
+        failing = true;
+        logEvent(opsLog.error.bind(opsLog), "outbox_dispatch_error", { operation: "outbox dispatch", failureType: failureType(error),
+          outcome: "notifications stay PENDING, retry every interval; further identical errors suppressed" });
+      })
       .finally(() => { busy = false; });
   }, intervalMs);
   return { async stop() { clearInterval(timer); await running; } };

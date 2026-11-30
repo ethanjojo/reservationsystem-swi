@@ -502,3 +502,53 @@ Klasifikace podle zadání: L × I, kde 1–2 = LOW, 3–4 = MEDIUM, 6–9 = HIG
 - [x] **Skutečné výsledky jsou `NOT RUN`.**
 
 **Metoda/metody provedené na C12:** upřesní cvičící později.
+
+## C10 — Provozní situace a logy
+
+Testováno 30. 11. 2026 lokálně na vývojové DB (`docker compose`, syntetická seed data, volume nemazán). Baseline: `a174421`
+(před úpravou logů). **Testovaný commit po úpravě: `5f5c8e1`** (`feat(c10)`). Lékař ze seedu má `requiresApproval=true`, proto
+„potvrzená rezervace“ vzniká krokem `confirm` (→ `PENDING_APPROVAL`) a `approve` lékaře (→ `CONFIRMED`, alokace slotu).
+Očekávání byla zapsána před během. Stav ověřen přímo SQL (`psql`), ne jen odpovědí API ani logem.
+
+| Situace | Očekávaný a skutečný výsledek | Jak ověřeno | Logy / je log potřeba? |
+| --- | --- | --- | --- |
+| Úspěšné potvrzení | Očekáváno 201 `DRAFT` → 200 `PENDING_APPROVAL` → 200 `CONFIRMED`, 1 řádek outboxu. **Skutečnost: shoda (PASS)**, opakováno i na `5f5c8e1`. | `GET /reservations/:id` + `SELECT status` + počet řádků `NotificationOutbox` pro rezervaci = 1. | Log není potřeba; výsledek ověřuje stav. Nic se nelogovalo. |
+| Zamítnutá kolize | Očekáváno 409 `RESERVATION_CONFLICT`, první rezervace beze změny, žádný nový řádek outboxu (ADR-006). **Skutečnost: shoda (PASS)**. Odchylka od mého předpokladu: druhá rezervace zůstala `PENDING_APPROVAL` (ne `DRAFT`), protože `confirm` u lékaře se schvalováním kolizi nekontroluje, ta se projeví až při `approve`. | SQL: první `CONFIRMED`, druhá `PENDING_APPROVAL`; součet řádků outboxu před/po shodný (5/5). | **Nelogovat.** Je to běžné doménové zamítnutí, odpověď nese kód a stav je v DB. Log by byl šum; audit případných zamítnutí by měl vzniknout z požadavku, ne ze `stdout`. Test `C10 operational logging` hlídá, že 409 nic nezapíše. |
+| Technická porucha a obnova | Očekáváno: při `docker compose stop db` `approve` skončí 500 `INTERNAL_ERROR`, rezervace zůstane `PENDING_APPROVAL`, po `start db` bez restartu API operace funguje. **Skutečnost: shoda (PASS)**: 500 po 3,5 ms (ECONNREFUSED, žádné zavěšení), `/health` zůstalo 200 (nekontroluje DB), po obnově stav `PENDING_APPROVAL`, outbox 0, `approve` poté prošel a pool se připojil znovu. Opakování zápisu jsem provedl až po kontrole stavu. **Baseline log nebyl použitelný** (viz níže), proto doplněny události. | `SELECT status` + počet řádků outboxu před jakýmkoli opakováním; pak jediný `approve` → `CONFIRMED`. | Ano, potřeba. Po úpravě log říká kdy, kde (`POST /reservations/:id/approve`), typ (`ECONNREFUSED`) a výsledek (500). |
+| Restart aplikace | Očekáváno: po `SIGTERM` a novém startu je `CONFIRMED` rezervace zachována a nová operace projde. **Skutečnost: shoda (PASS)** na `a174421` i `5f5c8e1`. | `GET` + `SELECT status` staré rezervace; nová rezervace `confirm`+`approve` → `CONFIRMED`. | Baseline: viditelný jen start (bez času), zastavení nezanechalo žádný záznam. Nově `server_stopping`, `server_stopped`, `server_started`. |
+| Porucha uprostřed transakce (neznámý výsledek zápisu) | **BLOCKED**: bezpečně ji bez injekce chyby do běžící transakce vyvolat nelze. Vyzkoušena byla jen porucha *před* transakcí, kde je výsledek známý (rezervace beze změny). | — | Při neznámém výsledku by log nestačil: stav by se zjišťoval čtením z DB. |
+
+### Ukázky logů
+
+Baseline `a174421` při výpadku DB: jeden požadavek vypsal ~100 řádků surového objektu chyby (stack, adresy, port) bez času a bez
+operace; dispatcher outboxu to opakoval každé 2 s (8× za ~15 s, celkem 186 řádků).
+
+```
+AggregateError [ECONNREFUSED]:
+    at /…/pg-pool/index.js:45:11
+    … (≈90 dalších řádků)
+{ event: 'outbox_dispatch_error', error: PrismaClientKnownRequestError: Invalid `prisma.$queryRaw()` invocation: … }
+```
+
+Po úpravě `5f5c8e1` (ostatní řádky stejné události vynechány):
+
+```
+{"time":"2026-11-30T22:49:33.042Z","event":"outbox_dispatch_error","operation":"outbox dispatch","failureType":"ECONNREFUSED","outcome":"notifications stay PENDING, retry every interval; further identical errors suppressed"}
+{"time":"2026-11-30T22:49:33.143Z","event":"request_failed","operation":"POST /reservations/:id/approve","failureType":"ECONNREFUSED","outcome":"500 INTERNAL_ERROR"}
+{"time":"2026-11-30T22:49:41.126Z","event":"outbox_dispatch_recovered"}
+{"time":"2026-11-30T22:49:51.194Z","event":"server_stopping","signal":"SIGTERM"}
+{"time":"2026-11-30T22:49:51.196Z","event":"server_stopped"}
+{"time":"2026-11-30T22:49:53.447Z","event":"server_started","port":3000}
+```
+
+Změny: `apps/api/src/ops-log.ts` (jeden řádek JSON, jen čas/událost/operace/typ/výsledek, bez zprávy chyby, tokenu a e-mailu),
+handler 500 v `app.ts`, logování jen změn stavu v dispatcheru outboxu, události start/stop v `server.ts`. Testy: 128/128.
+
+### Závěr
+
+- **Co má smysl logovat:** technická selhání (operace, typ, výsledek, čas), přechod dispatcheru outboxu do chyby a zpět
+  (ne každý tik) a start/stop procesu. Ne běžný úspěch a ne doménové zamítnutí 409.
+- **Co logy skutečně prokázaly:** kdy a kde selhání nastalo, že aplikace odpověděla 500 a že dispatcher se po obnovení DB
+  zotavil sám. Před úpravou nic z toho nebylo čitelné.
+- **Co bylo nutné ověřit jinak:** stav rezervace a outboxu (SQL), že po 500 se nic nezapsalo, a že další zápis prošel. Log tvrdí
+  jen reakci aplikace. Zbývá: neznámý výsledek zápisu (BLOCKED), `/health` nekontroluje DB, notifikace přes stub.

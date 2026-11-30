@@ -9,6 +9,7 @@ Normativní chování je stále [Specification Baseline v0.2](docs/c02/v02.md). 
 ## Dokumentace podle etap
 
 - C11: [Plán validace A–D (připraveno, bez výsledků)](docs/evidence-and-evolution.md#c11--plán-validace-ad).
+- C09: [release record](docs/c09/c09-release-record.md), [RC manifest](docs/c09/rc-manifest.md), [čistý checkout](#c09--čistý-checkout-a-release-candidate).
 - C08: [Technical Design Review](docs/c08/technical-design-review.md), [Project Status Report (PPTX)](docs/c08/C08_Project_Status_BookerDoc.pptx), [registr rizik](docs/evidence-and-evolution.md#registr-rizik--c07c08).
 - C06/C07: [assessment týmu Holy Trio s naším vypořádáním](docs/c06/assessment-holy-trio.md) a [ověření nálezů F1–F3](docs/evidence-and-evolution.md#c07--vypořádání-c06-findings).
 - C03: [architektura AS-IS → TO-BE](docs/c03/architecture.md), [ADR-006 a ADR-007](docs/architecture-and-decisions.md#adr-006--doručení-potvrzovací-notifikace-transakční-outbox).
@@ -60,6 +61,26 @@ Vývojová DB localhost:55432/bookerdoc; oddělená testovací DB localhost:5543
 Testovací runner hlídá název a odlišný cíl DB, migruje a uklízí jen vlastní syntetická data.
 `docker compose down` zachová vývojový volume, testovací tmpfs zanikne; nepřidávejte `--volumes` pro běžné zastavení.
 Prisma SQL migrace vynucují CHECK a exclusion constraint; nenahrazujte je `db push`.
+
+## C09 — čistý checkout a release candidate
+
+Jeden příkaz pro instalaci kontroly, typecheck, unit, integrační testy proti PostgreSQL, web testy a build
+(log v `docs/evidence/c09-verify-<commit>.txt`, exit 0 = vše prošlo):
+
+```bash
+git clone https://github.com/ethanjojo/reservationsystem-swi.git && cd reservationsystem-swi
+git checkout <RC commit nebo tag c09-rc1>
+node -v            # musí být 24.x (engine-strict)
+npm ci
+test -f .env || cp .env.example .env
+docker compose up -d --wait
+npm run db:migrate && npm run db:seed
+node scripts/verify.mjs --skip-install
+node scripts/mutation-check.mjs     # C06 F1: mutant '[]' musí být zabit, constraint se obnoví (jen bookerdoc_test)
+```
+
+Smoke: `npm run start -w @bookerdoc/api` a v druhém terminálu `npm run demo:c02`; web `npm run dev:web`.
+Výsledek zapište do `docs/evidence/c09-clean-checkout-<os>.txt` podle šablony. CI (`Project checks`) spouští totéž.
 
 ## Identita a oprávnění
 
