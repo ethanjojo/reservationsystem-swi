@@ -407,3 +407,97 @@ Klasifikace podle zadání: L × I, kde 1–2 = LOW, 3–4 = MEDIUM, 6–9 = HIG
 - **Skutečné reziduální riziko / NOT VERIFIED:** LOW (2), přijato.
 - **Přijetí reziduálního rizika, vlastník, zdůvodnění:** Štěpán Rychlý (autor ADR-006).
 - **Monitoring, trigger, contingency, další review:** Trigger: požadavek na reálný e-mail v CP2 nebo první řádek `FAILED` v dev DB. Pak monitoring a deduplikace podle `reservationId`.
+
+## C11 — Plán validace (A–D)
+
+> **Stav: PŘIPRAVENO, NIC NEBYLO PROVEDENO.** Všechna pole „Výsledek“ jsou `NOT RUN`. Žádné PASS před C12; které metody se provedou, upřesní cvičící.
+> Plán je napsán nad `master` v commitu `a174421`; po sloučení C09 se verze přepíše na tag release candidate.
+
+### Společný základ
+
+| Položka | Údaj |
+| --- | --- |
+| Produkt, verze | BookerDoc, [repozitář](https://github.com/ethanjojo/reservationsystem-swi), commit `a174421` (master po PR #13). Plán se po zapsání commitu aktualizuje na commit, který se skutečně použije v C12. |
+| Zamýšlený uživatel a práce | **Pacient** si objednává termín u lékaře; **lékař** schvaluje či zamítá žádosti. Cílový uživatel je laik bez znalosti systému. |
+| Hlavní cíl | Mít **skutečně potvrzený termín** (`CONFIRMED`, blokuje slot), nikoli jen odeslat Create/Confirm. U seed lékaře (`requiresApproval=true`) potvrzení vyžaduje schválení lékařem. |
+| Rozhraní a dokumentace | Webové UI (React, `http://127.0.0.1:5173`) nad API (`127.0.0.1:3000`). Role se přepíná v záhlaví (Pacient/Lékař, demo tokeny, **není to přihlášení**). Běžná dokumentace = jen texty v UI. Účastník nedostane README, API ani DB. |
+| Prostředí a data | Node 24, Docker Compose, `docker compose up -d --wait`, `npm run db:migrate`, `npm run db:seed`, `npm run dev:api`, `npm run dev:web`. Seed: 1 pacient, 1 lékař „Demo lékař“ (`requiresApproval=true`), služba „Konzultace“ 30 min, Po–Pá 08:00–16:00 (Europe/Prague). Ověřeno 30. 11. 2026: migrace, seed, start API, `/health` a `GET /doctors` fungují. UI proklikem ještě neověřeno. |
+| Reset | Mezi účastníky nový volný termín (jiné pondělí–pátek ≥ 48 h dopředu), případně jiný den; rezervace se nemažou (CANCELLED/REJECTED zůstávají). Úplný reset: `docker compose down --volumes` **jen** pro vývojovou DB, před C12 odsouhlasit. Účastníkovi se systém během úkolu neresetuje. |
+| Příprava startovních dat | Pro A2 a C2 tým před sezením vytvoří CONFIRMED rezervaci ≥ 24 h dopředu: UI jako Pacient (Create, Confirm), pak jako Lékař (Approve); nebo přímým voláním HTTP API podle README (POST /reservations, confirm, approve). ID si tým zapíše do interního protokolu. |
+| Nezávislý oracle | Čtení `GET /reservations/:id`, `GET /availability` (doctorId, serviceId, startsAt) a read-only SQL (`SELECT status, "startsAt" FROM "Reservation" ...` přes `psql`). Hláška v UI ani tvrzení účastníka důkazem není. |
+| Proxy účastník | Student jiného týmu, ne skutečný pacient ani lékař. Je zdatnější s IT, zná kontext předmětu a nejspíš ví, že jde o demo. Závěry neplatí pro pacienty všeobecně. |
+| Verze UI | UI nerozhoduje o stavech (ADR-007), vše řídí API; stav v UI se proto ověřuje čtením z API. |
+
+### A — Pozorované uživatelské úlohy
+
+- **Validační otázka:** Dokáže člověk, který systém nezná, bez technické pomoci získat potvrzený termín a správně rozpoznat, že žádost ještě čeká na lékaře?
+- **Karta účastníka (A1):** „Jste pacient. Potřebujete konzultaci u Demo lékaře v *<předem určený den>* dopoledne. Zajistěte si ji. Až si budete jisti, že máte termín, řekněte to.“
+- **Karta účastníka (A2, nezávislá):** „Máte objednaný termín u Demo lékaře *<den/čas>*, ale nemůžete přijít. Vyřešte to. Až budete hotovi, řekněte to.“
+- **Počáteční stav:** A1: zvolený den volný, žádná aktivní rezervace pacienta v tom čase. A2: existuje CONFIRMED rezervace ≥ 24 h dopředu, ID zapsané jen v interním protokolu. Role Pacient předvybraná; Lékaře pro A1 obsluhuje člen týmu, viz interní protokol.
+- **Zaznamenáváme:** kroky a zastavení, chyby, každou pomoc (kdo, co řekl), čas (doplňkově), přesná slova účastníka o tom, zda je termín hotový.
+- **Pravidla pomoci:** vysvětlit význam textů v UI ano; prozradit tlačítko či krok ne, a pokud se tak stane, zapíše se jako pomoc.
+- **Předem daný úspěch A1:** rezervace v požadovaný den, `status=CONFIRMED` (po schválení členem týmu v roli lékaře) **a** účastník správně řekne, že před schválením termín jistý není. Jen „PENDING_APPROVAL a účastník řekne ‚hotovo‘“ = **neúspěch** (nesoulad víry a stavu).
+- **Předem daný úspěch A2:** rezervace je `CANCELLED` a `GET /availability` pro daný termín vrací volno.
+- **Oracle:** `GET /reservations/:id`, `GET /availability`, SQL (viz základ).
+- **Výsledek:** `NOT RUN`.
+- **Co nezjistíme:** úspěšnost jiných uživatelů, dlouhodobou použitelnost, reálné chování pacientů v ordinaci; zjistíme jen překážky v těchto dvou úlohách.
+
+### B — Strukturovaný rozhovor a použití
+
+- **Validační otázka:** Jaká očekávání mají lidé od objednání u lékaře, a v čem se liší od toho, co BookerDoc skutečně dělá (zejména čekání na schválení)?
+- **Otázky (nevodící, otevřené):**
+  1. Vyprávějte mi, jak jste si naposledy objednávali termín u lékaře nebo jinou službu s časem.
+  2. Co byste potřebovali vidět, abyste byli jistí, že termín máte?
+  3. Co by pro vás byla ta nejhorší situace při objednávání a jak byste na ni reagovali?
+  4. Co očekáváte, když chcete termín změnit nebo zrušit?
+  5. Co by vás přimělo použít takový systém místo telefonátu (nebo naopak)?
+- **Sonda s produktem (po otázkách 1–5):** „Objednejte se k Demo lékaři na *<den>* a řekněte nahlas, co si myslíte, že se děje.“ Pak se zeptat: „Co teď podle vás platí o vašem termínu?“
+- **Záznam:** bez nahrávky (nebo se souhlasem), zápis doslovných výroků do dvou sloupců: *očekávání* / *skutečnost v produktu*; interpretaci doplňujeme až po sezení.
+- **Kontrola tvrzení o dokončení:** stav rezervace se čte zvlášť přes API/SQL (oracle) a porovnává s tím, co účastník řekl.
+- **Předem daná interpretace:** shoda očekávání a chování se počítá jen u výroků vyřčených *před* sondou; nesoulady se tříbí na potřebu, nepochopení UI a vlastní záměr produktu.
+- **Výsledek:** `NOT RUN`.
+- **Co nezjistíme:** odpovědi samy nedokazují, že produkt funguje; hlásí postoje proxy, ne reprezentativní vzorek.
+
+### C — Scénářové akceptační posouzení
+
+| Scénář / uživatelský význam | Předem dané akceptační podmínky | Karta pro účastníka / námitky | Jak ověříme reálný výsledek |
+| --- | --- | --- | --- |
+| **C1:** Pacient si objedná konzultaci u lékaře, který schvaluje žádosti, a dostane jasnou informaci, že rezervace čeká. Lékař žádost schválí a termín je pak závazný. | (1) Po Confirm je stav `PENDING_APPROVAL` a v UI je to srozumitelně označeno; (2) termín během čekání neblokuje jiné (BR-02); (3) po Approve lékařem je `CONFIRMED` a slot se v `GET /availability` ukáže jako obsazený; (4) `approvalExpiresAt` = min(žádost + 24 h, začátek). | Role pacient, pak lékař. Účastník posuzuje: „Je pro vás průběh dostatečně jasný, abyste mu důvěřovali? Co by vám chybělo?“ | Spustíme na běžícím systému (povinné pro aspoň jeden scénář): SQL + `GET /reservations/:id` po každém kroku, `GET /availability` před a po schválení. |
+| **C2:** Pacient potřebuje zrušit termín. Pozdě (méně než 24 h) to systém nedovolí. | (1) Potvrzený termín ≥ 24 h dopředu: Cancel → `CANCELLED`, slot opět volný; (2) potvrzený termín < 24 h: Cancel odmítnut (409 `CANCELLATION_TOO_LATE`), stav zůstane `CONFIRMED`; (3) UI ukáže důvod srozumitelně. | Účastník posuzuje: „Je pravidlo 24 hodin pro vás přijatelné a včas sdělené? Co byste čekali?“ | Oracle před a po; rezervace se startem < 24 h se připraví v seedu jen v interním protokolu (testovací okno viz poznámka níže). |
+
+- **Poznámka k přípravě C2 (< 24 h):** rezervaci s termínem blízkým < 24 h nelze vytvořit klasickou cestou (UI nabízí volné sloty a Create vyžaduje budoucí začátek). Tým ji zkusí připravit přes API s časem v pracovním okně; pokud to bez změny kódu nepůjde, C2 podmínka (2) se v C12 označí `BLOCKED` a nepřepíše se na úspěch.
+- **Jak účastník posoudí vhodnost:** po každém scénáři krátký dotazník (ano/ne + doslovný důvod): „Odpovídá to tomu, co byste od systému čekali? Vzal(a) byste to do ordinace? Co by vám vadilo?“
+- **Výsledek:** `NOT RUN`.
+- **Co nezjistíme:** formální schválení zákazníkem; proxy zadavatel vyjadřuje vlastní názor, nikoli názor ordinace.
+
+### D — Krátký pilot
+
+- **Validační otázka:** Funguje souvislý dvourolový příběh (žádost → rozhodnutí lékaře → pacient vidí výsledek → změna plánů) bez zásahu týmu a bez rozporu mezi tím, co lidé vidí, a skutečným stavem?
+- **Karta účastníka (pacient, souvislý text):** „Jste pacient a máte bolavé rameno. Chcete se objednat k Demo lékaři na příští týden. Postupně: objednejte se; po čase zjistěte, jak to s termínem dopadlo; pokud vám termín vyhovuje, počítejte s ním; za dva dny vám do toho něco vleze a budete ho chtít změnit, případně zrušit. Postupujte, jako byste to dělali doopravdy.“ Druhý účastník (nebo člen týmu s přísně scriptovaným chováním) hraje lékaře: „Jste lékař. Dostáváte žádosti o termíny; rozhodněte podle toho, zda se vám termín hodí.“
+- **Počáteční podmínky, délka:** volný den příští týden, čistý stav pacienta, ~20–25 min; běžná dokumentace = texty v UI.
+- **Co se má postupně změnit:** žádost vznikne (PENDING_APPROVAL), lékař ji schválí nebo zamítne (tým předem určí jednu variantu na sezení), pacient zjistí výsledek, a pak požadavek na změnu (zrušení ≥ 24 h před termínem).
+- **Co a kdy pozorujeme:** zda pacient po vytvoření žádosti ví, že čeká; zda se po rozhodnutí vrátí ke svému přehledu; kde hledá informaci; zda se rozejde jeho představa se stavem.
+- **Stavové body ověření (oracle):** po vytvoření žádosti, po rozhodnutí lékaře, po zrušení: `GET /reservations/:id` + SQL; po schválení `GET /availability`.
+- **Debrief (2 otázky):** „Co bylo během příběhu nejasné nebo zbytečné?“ a „Kdy jste měl(a) pocit, že termín máte jistý, a z čeho jste to poznal(a)?“
+- **Výsledek:** `NOT RUN`.
+- **Co v simulaci neprokážeme:** dlouhodobý provoz, reálné notifikace (je jen stub, BR-07), skutečné pacienty a lékaře, expiraci po 24 h v reálném čase (v C12 jen simulovaně, hodiny testů jsou řízené), výkon, bezpečnost (demo tokeny).
+
+### Interní protokol týmu (nepředávat účastníkům)
+
+- **Očekávané stavy:** A1: Create → `DRAFT`, Confirm → `PENDING_APPROVAL`, Approve → `CONFIRMED` (kontrolujeme zda účastník rozumí). A2/C2: Cancel potvrzeného ≥ 24 h → `CANCELLED`, < 24 h → 409.
+- **Role lékaře v A1/C1:** členem týmu, který schvaluje podle domluvy (okamžitě / s prodlevou); čas schválení se zapíše.
+- **Verze:** commit se zapíše při prvním sezení; po změně kódu nebo seedu se výsledky nesměšují.
+- **Co se nesmí ukázat účastníkovi:** očekávané stavy, oracle (SQL, API), úspěšná kritéria, odpovědi na rozhovor.
+- **Chybí / rizika přípravy:** UI proklik úloh A1/A2/C1/C2/D ještě neprovedeno; příprava rezervace < 24 h (C2) je nutné zkusit.
+
+### Před C12
+
+- [x] Každá metoda odpovídá existující funkcionalitě (UI: výběr lékaře, služby, času, Confirm/Cancel, schvalování lékařem).
+- [x] Účastnické karty neobsahují technický stav ani oracle.
+- [x] Očekávání a kritéria jsou stanovena předem.
+- [ ] Aplikaci a seed lze bezpečně připravit: API, migrace a seed ověřeny; UI proklik **neověřen**.
+- [x] Limity všech čtyř metod a účastníka jsou uvedeny.
+- [ ] Plán je zapsán pod finálním commitem (po sloučení C09/C10).
+- [x] **Skutečné výsledky jsou `NOT RUN`.**
+
+**Metoda/metody provedené na C12:** upřesní cvičící později.
