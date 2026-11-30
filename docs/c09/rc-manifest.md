@@ -24,4 +24,4 @@ Stav: **vyplněno 2026-12-01 z reálného běhu na RC commitu `ba0fc0f`**. Zbýv
 ## Známá omezení
 
 Souběh ověřen 2 požadavky v 1 procesu. Notifikace přes stub, `FAILED` bez monitoringu (R-07). Identita = demo tokeny (R-06).
-Spec v0.2 schválení PENDING (I-02). C04 artefakt chybí (I-03). `GET /doctors` a `GET /reservations` nemají C08 CR (viz záznam §1).
+Spec v0.2 schválení PENDING (I-02). C04: [quality-measurement.md](../c04/quality-measurement.md) (I-03 vyřešeno). `GET /doctors` a `GET /reservations` nemají C08 CR (viz záznam §1).

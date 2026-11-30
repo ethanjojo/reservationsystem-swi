@@ -1,0 +1,67 @@
+# Final project submission / Závěrečné odevzdání
+
+> **DRAFT.** Položky `TODO(tým)` doplní tým. Nic zde není předvyplněný úspěch; chybějící nebo neověřené je označeno.
+
+## 1. Identification / Identifikace
+
+- Project / reservation domain: BookerDoc, rezervace termínů u lékařů
+- Team / exercise group: TODO(tým: skupina cvičení)
+- Members (name, student ID): Jan Horák (TODO ID), Štěpán Rychlý (TODO ID), Daniel Krásný (TODO ID)
+- Repository URL: https://github.com/ethanjojo/reservationsystem-swi
+- Final submitted commit/tag: TODO(tým): commit master po všech PR; `c09-rc1` zatím nevytvořen. Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt))
+- Build, run, test instructions: [README.md](README.md), sekce „Spuštění“ a „C09 — čistý checkout“; jeden příkaz `node scripts/verify.mjs`
+- Test data/configuration instructions: `.env.example` (demo tokeny), `npm run db:seed`; testovací DB `bookerdoc_test` (README)
+
+## 2. Product status / Stav produktu
+
+| Function / rule | Specified | Designed | Implemented | Verified | Evidence or known gap |
+|---|---|---|---|---|---|
+| Create Reservation | YES | YES | YES | YES | [v02.md](docs/c02/v02.md) BR-05; `apps/api/src/reservations`; `apps/api/tests/reservation-http.integration.test.ts`; [verify log](docs/evidence/c09-verify-ba0fc0f.txt) |
+| Check Availability | YES | YES | YES | YES | v02.md BR-02; stejné testy; informativní čtení, nerezervuje kapacitu |
+| Confirm Reservation | YES | YES | YES | YES | BR-05, BR-02, `reservation_no_overlap` (F1), [mutation check](docs/evidence/c09-mutation-check.txt) |
+| Cancel Reservation | YES | YES | YES | YES | BR-03 (24 h), `lifecycle.test.ts`; C11 C2 podmínka (2) v živém systému neověřena |
+| Approval workflow (C02 v0.2) | YES | YES | YES | PARTLY | Approve/Reject/expirace v testech; schválení spec týmem PENDING (I-02); expirace v reálném čase neověřena |
+| Relevant business rules / invariant | YES | YES | YES | YES | BR-01…BR-05, souběh REQ-04/09 (2 požadavky, 1 proces), DB CHECK/EXCLUDE |
+
+## 3. Declared completed functionality / Deklarovaná dokončená funkcionalita
+
+- Selected functionality: pacient si vytvoří a potvrdí rezervaci u lékaře se schvalováním, lékař schválí, pacient může zrušit (Create → Confirm → Approve → Cancel; vlákno C03/C05/C07).
+- User goal, scope and success outcome: Pacient získá skutečně potvrzený termín (`CONFIRMED`, blokuje slot) a ví, kdy je potvrzený. Mimo rozsah: reálné notifikace, produkční přihlášení, více instancí.
+- Relevant scenario IDs: TODO(tým) doplnit podle [v02.md](docs/c02/v02.md) (hlavní + kolize při schválení, A3 v [architecture-and-decisions.md](docs/architecture-and-decisions.md))
+
+| Existing artifact / claim | Exact path + locator |
+|---|---|
+| Requirements, scenarios, acceptance | [docs/c02/v02.md](docs/c02/v02.md) |
+| Use case, activity, state views; rules | v02.md (pravidla BR), [docs/c03/architecture.md](docs/c03/architecture.md) |
+| Architecture, ADR | [docs/c03/architecture.md](docs/c03/architecture.md), ADR-006, ADR-007 v [architecture-and-decisions.md](docs/architecture-and-decisions.md) |
+| Design sequence and class diagram | docs/c03/architecture.md; sekce A2–A7 a „C05 Detailed Design“ v architecture-and-decisions.md |
+| Detailed design | [„C05 Detailed Design“](docs/architecture-and-decisions.md#c05-detailed-design) |
+| Implementation, persistent state | `apps/api/src/reservations/`, `apps/api/prisma/` |
+| Verification cases | `apps/api/tests/` (lifecycle, scheduling, integration, architecture) |
+| Executed test results, version | [c09-verify-ba0fc0f.txt](docs/evidence/c09-verify-ba0fc0f.txt), [c09-mutation-check.txt](docs/evidence/c09-mutation-check.txt) |
+| Findings, changes, ops/validation evidence | [evidence-and-evolution.md](docs/evidence-and-evolution.md) (C07 F1–F3, C10, C11, C12) |
+
+- Known limitations / unverified claims: demo tokeny místo autentizace (R-06), notifikace jen stub a `FAILED` bez monitoringu (R-07), souběh jen v 1 procesu, obnova dat NOT VERIFIED, `GET /doctors` a `GET /reservations` bez C08 Change Card ([záznam C09 §1](docs/c09/c09-release-record.md)), C12 studie zatím neproběhla.
+
+## 4. Index of existing deliverables / Index existujících výstupů
+
+| Assignment | Existing artifact locations, version / evidence / gap |
+|---|---|
+| C01 | [docs/c01-plan.md](docs/c01-plan.md), [evidence-and-evolution.md](docs/evidence-and-evolution.md) (začátek), ADR-001…005 |
+| C02 | [v01.md](docs/c02/v01.md) (`c02-v0.1`), [v02.md](docs/c02/v02.md), [v02-impact.md](docs/c02/v02-impact.md) (`c02-v0.2`), [evidence/c02-*](docs/evidence/). Gap: týmové schválení v0.2 PENDING (I-02) |
+| C03–C04 | [docs/c03/architecture.md](docs/c03/architecture.md), tag `c03-architecture`, [evidence/c03-*](docs/evidence/). C04 Quality & Measurement [quality-measurement.md](docs/c04/quality-measurement.md), [měření](docs/evidence/c04-concurrency-measurement.txt) (viz I-03) |
+| C05 | tag `c05-detailed-design`, [C05 Detailed Design](docs/architecture-and-decisions.md#c05-detailed-design), [c05 verification](docs/evidence-and-evolution.md#c05-dd-verification-evidence), [evidence/c05-*](docs/evidence/) |
+| C06 | [assessment-holy-trio.md](docs/c06/assessment-holy-trio.md) (hodnocení jiného týmu), [vypořádání F1–F3](docs/evidence-and-evolution.md#c07--vypořádání-c06-findings) |
+| C07/C08 (CP1) | [technical-design-review.md](docs/c08/technical-design-review.md), [registr rizik](docs/evidence-and-evolution.md#registr-rizik--c07c08), [status report](docs/c08/C08_Project_Status_BookerDoc.pptx), tag `c08-reporting-baseline` |
+| C08 | Controlled Change: rekonstruováno zpětně v [C09 záznamu §0](docs/c09/c09-release-record.md). Gap: samostatná Change Card nebyla |
+| C09 | [release record](docs/c09/c09-release-record.md), [manifest](docs/c09/rc-manifest.md), [verify](docs/evidence/c09-verify-ba0fc0f.txt), [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [mutation](docs/evidence/c09-mutation-check.txt). CI zelené na `ba0fc0f` ([run](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067)), PR #14 APPROVED. Gap: review bez zapsaných otázek, tag RC, manifest `TBD` |
+| C10 | [C10 — Provozní situace a logy](docs/evidence-and-evolution.md#c10--provozní-situace-a-logy) |
+| C11 | [Plán validace A–D](docs/evidence-and-evolution.md#c11--plán-validace-ad) |
+| C12 | [C12 — Validace (provedení)](docs/evidence-and-evolution.md#c12--validace-provedení). **Stav: NOT RUN, doplnit po sezení** |
+
+## 5. Final engineering conclusion / Závěrečné technické zhodnocení
+
+- What can actually be delivered and demonstrated: celý tok Create → Confirm → Approve/Reject → Cancel přes API a web UI, ověřený testy proti PostgreSQL ([verify log](docs/evidence/c09-verify-ba0fc0f.txt)) a smoke během čistého checkoutu. Dopad na skutečné uživatele: TODO po C12.
+- Most important engineering decision and trade-off: ADR-007 (jediný vlastník přechodů) a ADR-006 (transakční outbox, at-least-once, stub dodavatel).
+- Still incomplete / not verified: viz §3 omezení; C09 obsahová disposition review, RC tag; C12 studie; I-02 (schválení spec v0.2).
+- Release decision: TODO(tým): navrženo **CONDITIONAL** (CI zelené, čistý checkout PASS; C12 záznam musí být hotov, jinak HOLD). Důvody a odkazy doplnit po těchto důkazech.

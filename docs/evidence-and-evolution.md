@@ -308,6 +308,7 @@ Návrh `d8396a3` → tests `d1bf1bd` → implementation `3967202` → tato evide
 - **I-01** Opravy F1–F3 jsou od 3. 11. v [PR #12](https://github.com/ethanjojo/reservationsystem-swi/pull/12), ale nemají review a nejsou v `master`. → Owner: Štěpán Rychlý; review jiným členem (návrh D. Krásný) a merge do 6. 11. 2026.
 - **I-02** Specifikace v0.2 stále uvádí týmové schválení jako **PENDING** ([v02.md](c02/v02.md), stav). → Owner: Jan Horák; zaznamenat schválení v review a upravit stav do 10. 11. 2026.
 - **I-03** V repozitáři není žádný C04 artefakt (quality concern, criterion, measurement). C06 jej hodnotilo jako N/A, protože C04 nebylo týmovým odevzdáním. Pokud cvičící potvrdí opak, mění se na otevřenou mezeru. → Owner: Štěpán Rychlý; ověřit u cvičícího do 10. 11. 2026.
+- **I-03 (vyřešeno)** Podle zadání C06 byl C04 týmový krok, takže šlo o mezeru, ne N/A. Artefakt: [docs/c04/quality-measurement.md](c04/quality-measurement.md) (konzistence při souběhu, kritérium, měření `npm run measure:c04`, rozhodnutí). Hodnocení C06 výše zůstává historickým záznamem.
 - **I-04 (vyřešeno)** Systémový Node 20.17.0 na stroji Š. Rychlého neprojde `engine-strict`. Vyřešeno přenosným Node 24.19.0 a doplněnou sekcí README.
 
 ## Registr rizik — C07/C08
@@ -552,3 +553,16 @@ handler 500 v `app.ts`, logování jen změn stavu v dispatcheru outboxu, událo
   zotavil sám. Před úpravou nic z toho nebylo čitelné.
 - **Co bylo nutné ověřit jinak:** stav rezervace a outboxu (SQL), že po 500 se nic nezapsalo, a že další zápis prošel. Log tvrdí
   jen reakci aplikace. Zbývá: neznámý výsledek zápisu (BLOCKED), `/health` nekontroluje DB, notifikace přes stub.
+
+## C12 — Validace (provedení)
+
+> **Stav: PŘIPRAVENO, SEZENÍ NEPROBĚHLO.** Pole níže se vyplní až po skutečném běhu. Protokol: [C11 plán](#c11--plán-validace-ad).
+
+| Položka | Záznam |
+| --- | --- |
+| Metoda a otázka | A (A1, A2) + C1 živě. Dokáže cizí člověk získat skutečně potvrzený termín a poznat, že žádost čeká na lékaře? Zdůvodnění: hlavní riziko je záměna PENDING_APPROVAL za hotovo. Protokol: C11 A, C1. |
+| Provedení | NOT RUN: datum, testovaný commit/tag, účastník P1 (proxy? role), podmínky |
+| Výsledky | NOT RUN |
+| Zjištění | NOT RUN |
+| Rozhodnutí | NOT RUN |
+| Omezení | Předem: proxy účastník (student), malý počet, demo tokeny, stub notifikace, jeden lékař, B/C2/D neprovedeny. |
