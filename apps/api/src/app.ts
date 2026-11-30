@@ -8,6 +8,7 @@ import { checkAvailability } from "./reservations/availability.js";
 import { ReservationError } from "./reservations/errors.js";
 import { createReservationRepository, listDoctors } from "./reservations/repository.js";
 import { expireIfDue } from "./reservations/lifecycle.js";
+import { failureType, logEvent } from "./ops-log.js";
 export interface AppDependencies {
   db: PrismaClient; now?: () => Date;
   actors?: ReadonlyMap<string, Actor>; logger?: Pick<Console, "error">;
@@ -55,11 +56,14 @@ export function createApp({ db, now = () => new Date(), actors = new Map(), logg
       res.json(output(await changeReservation(db, parse(z.uuid(), req.params.id), identity, operation, now)));
     });
   }
-  const errors: ErrorRequestHandler = (error, _req, res, _next) => {
+  const errors: ErrorRequestHandler = (error, req, res, _next) => {
     if (error instanceof ReservationError) res.status(error.status).json({ error: { code: error.code } });
     else if (error?.type === "entity.parse.failed") res.status(400).json({ error: { code: "INVALID_INPUT" } });
     else if (error?.type === "entity.too.large") res.status(413).json({ error: { code: "PAYLOAD_TOO_LARGE" } });
-    else { logger.error(error); res.status(500).json({ error: { code: "INTERNAL_ERROR" } }); }
+    else {
+      logEvent(logger.error.bind(logger), "request_failed", { operation: `${req.method} ${req.route?.path ?? "unmatched"}`,
+        failureType: failureType(error), outcome: "500 INTERNAL_ERROR" });
+      res.status(500).json({ error: { code: "INTERNAL_ERROR" } }); }
   };
   app.use(errors); return app;
 }
