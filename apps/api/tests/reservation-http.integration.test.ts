@@ -361,3 +361,23 @@ describe("C03 ADR-006 — transactional notification outbox", () => {
     expect(delivered.map(m => m.reservationId)).toEqual([draft.id]);
   });
 });
+
+describe("Frontend read endpoints", () => {
+  it("GET /doctors requires authentication and lists services and working windows", async () => {
+    await request(app()).get("/doctors").expect(401);
+    const doctors = (await get("/doctors").expect(200)).body;
+    const mine = doctors.find((d: { id: string }) => d.id === doctorId);
+    expect(mine).toMatchObject({ name: "Doctor", requiresApproval: false,
+      services: [{ id: serviceId, name: "Consultation", durationMinutes: 30 }],
+      workingWindows: [{ weekday: 1, startMinute: 480, endMinute: 960 }] });
+  });
+  it("GET /reservations is scoped to the actor and carries display names", async () => {
+    const draft = await create();
+    await request(app()).get("/reservations").expect(401);
+    const own = (await get("/reservations").expect(200)).body;
+    expect(own).toEqual([expect.objectContaining({ id: draft.id, patientName: "Patient", doctorName: "Doctor", serviceName: "Consultation" })]);
+    expect((await get("/reservations", "doctor").expect(200)).body.map((r: { id: string }) => r.id)).toEqual([draft.id]);
+    expect((await get("/reservations", "other").expect(200)).body).toEqual([]);
+    expect((await get("/reservations", "other-doctor").expect(200)).body).toEqual([]);
+  });
+});

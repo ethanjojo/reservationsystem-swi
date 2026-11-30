@@ -45,7 +45,11 @@ npm run start -w @bookerdoc/api
 ```
 
 API poslouchá pouze na 127.0.0.1:3000 (lze změnit PORT). Starší proces na portu nejdřív ukončete.
-Frontend lze spustit `npm run dev:web`; zůstává statickým skeletonem, C02 se předvádí API.
+Frontend (`npm run dev:web`, http://127.0.0.1:5173) je React SPA nad API (dev proxy `/api` → `127.0.0.1:3000`).
+Pacient: výběr lékaře, služby a volného času → potvrzení/zrušení; lékař: schvalování žádostí. Role se volí v záhlaví
+(demo tokeny, **není to produkční přihlášení**). Spusťte `docker compose up -d`, `npm run db:migrate`, `npm run db:seed`,
+`npm run dev:api`, `npm run dev:web`. Testy webu: `npm test -w @bookerdoc/web`. UI nerozhoduje o přechodech stavů (ADR-007);
+API navíc nově poskytuje čtecí endpointy `GET /doctors` a `GET /reservations`.
 Na macOS bez Docker v PATH: `export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"`.
 Windows (ověřeno 3. 11. 2026 čistým clone): příkazy spouštějte v Git Bash, nejdřív zapněte Docker Desktop
 (`docker version` musí ukázat Server). `node -v` musí být 24.x: kvůli `engine-strict=true` skončí `npm ci`
