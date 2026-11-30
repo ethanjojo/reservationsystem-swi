@@ -1,0 +1,18 @@
+C09 mutation checks | base commit a174421 + uncommitted C09 files | Node 24.14.1, npm 11.11.0, Linux (Fedora 43), PostgreSQL 17.9 (compose db-test)
+Run by the author of the C09 changes (not the independent reproducer).
+
+## F1: node scripts/mutation-check.mjs (exit 0)
+ × tests/reservation.integration.test.ts > Reservation persistence against real PostgreSQL > enforces reservation CHECK and EXCLUDE constraints directly in PostgreSQL 68ms
+ × tests/reservation-http.integration.test.ts > C02 baseline v0.1 — actual HTTP and PostgreSQL > C06 F1 / BR-01+BR-02: confirm allocates intervals adjacent on both sides, rejects a 15-minute overlap 45ms
+ ✓ tests/reservation-http.integration.test.ts > C03 ADR-006 — transactional notification outbox > exhausted retries mark FAILED and never change the reservation 45ms
+      Tests  2 failed | 124 passed (126)
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+ FAIL  tests/reservation-http.integration.test.ts > C02 baseline v0.1 — actual HTTP and PostgreSQL > C06 F1 / BR-01+BR-02: confirm allocates intervals adjacent on both sides, rejects a 15-minute overlap
+ FAIL  tests/reservation.integration.test.ts > Reservation persistence against real PostgreSQL > enforces reservation CHECK and EXCLUDE constraints directly in PostgreSQL
+constraint after restore: EXCLUDE USING gist ("doctorId" WITH =, tstzrange("startsAt", "endsAt", '[)'::text) WITH &&) WHERE ((status = 'CONFIRMED'::"ReservationStatus"))
+F1 mutant killed (>=2 failing tests): YES; constraint restored: YES
+
+## F3 (manual, lifecycle.ts edited then restored byte-identical, verified with cmp)
+M1 (START_MUST_BE_FUTURE before source-state check): npm run test:unit -w @bookerdoc/api -> Tests 1 failed | 74 passed (75); x C05-12 (C06 F3): DD-05 checks source state before future start
+M2 (OUTSIDE_WORKING_WINDOW before START_MUST_BE_FUTURE): -> Tests 2 failed | 73 passed (75); x C05-12 ... confirm, x C05-12 ... approve
+Unmutated after restore: Tests 75 passed (75)
