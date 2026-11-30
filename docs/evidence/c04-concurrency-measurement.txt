@@ -1,0 +1,20 @@
+C04 measurement (2026-12-01) | node 24.14.1 | PostgreSQL 17.9 bookerdoc_test | npm run measure:c04
+
+## Real run
+C04 measurement: rounds=20 concurrent=10 winners=20 conflicts=180 violations=0
+ ✓ quality/concurrency.measure.ts > C04 quality: consistency under concurrent booking (REQ-04, BR-02) > 10 parallel overlapping confirms x 20 rounds: exactly one winner each round, no double booking 1086ms
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+
+## Sanity: reservation_no_overlap dropped on bookerdoc_test, then restored and verified
+-- sanity: constraint dropped (mutant) on bookerdoc_test
+ALTER TABLE
+C04 measurement: rounds=20 concurrent=10 winners=200 conflicts=0 violations=20
+   → expected 20 to be +0 // Object.is equality
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+AssertionError: expected 20 to be +0 // Object.is equality
+     52|     console.log(`C04 measurement: rounds=${ROUNDS} concurrent=${CONCUR…
+      Tests  1 failed (1)
+ALTER TABLE
+-- restored:
+EXCLUDE USING gist ("doctorId" WITH =, tstzrange("startsAt", "endsAt", '[)'::text) WITH &&) WHERE ((status = 'CONFIRMED'::"ReservationStatus"))

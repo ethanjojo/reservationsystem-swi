@@ -12,6 +12,7 @@
     "db:migrate": "prisma migrate deploy",
     "test:integration": "vitest run --reporter=verbose",
     "db:seed": "tsx --env-file=../../.env prisma/seed.ts",
+    "measure:c04": "vitest run --config vitest.measure.config.ts --reporter=verbose",
     "test:unit": "vitest run tests/lifecycle.test.ts tests/scheduling.test.ts tests/architecture.test.ts --reporter=verbose"
   },
   "dependencies": {

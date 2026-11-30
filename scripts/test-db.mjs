@@ -23,7 +23,7 @@ if (process.env.DATABASE_URL) {
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 for (const args of [
   ["run", "db:migrate", "-w", "@bookerdoc/api"],
-  ["run", "test:integration", "-w", "@bookerdoc/api"],
+  ["run", process.argv[2] === "measure" ? "measure:c04" : "test:integration", "-w", "@bookerdoc/api"],
 ]) {
   const result = spawnSync(npm, args, {
     cwd: root,
