@@ -6,6 +6,8 @@ import { reservationInput } from "./reservations/input.js";
 import { createDraft, changeReservation, readReservation } from "./reservations/reservation-service.js";
 import { checkAvailability } from "./reservations/availability.js";
 import { ReservationError } from "./reservations/errors.js";
+import { createReservationRepository, listDoctors } from "./reservations/repository.js";
+import { expireIfDue } from "./reservations/lifecycle.js";
 export interface AppDependencies {
   db: PrismaClient; now?: () => Date;
   actors?: ReadonlyMap<string, Actor>; logger?: Pick<Console, "error">;
@@ -30,6 +32,15 @@ export function createApp({ db, now = () => new Date(), actors = new Map(), logg
   app.post("/reservations", async (req, res) => {
     const identity = actor(req); const input = parse(reservationInput, req.body);
     res.status(201).json(output(await createDraft(db, input, identity, now)));
+  });
+  app.get("/doctors", async (req, res) => { actor(req); res.json(await listDoctors(db)); });
+  app.get("/reservations", async (req, res) => {
+    const identity = actor(req); const time = now();
+    const rows = await createReservationRepository(db).listFor(identity.role, identity.id);
+    // Read-only view: a lapsed approval is shown as expired; persistence stays with the command path (ADR-007).
+    res.json(rows.map(row => ({ ...output(row), ...expireIfDue(row, time), patientId: row.patientId, doctorId: row.doctorId,
+      serviceId: row.serviceId, patientName: row.patient.name,
+      doctorName: row.doctor.name, serviceName: row.service.name })));
   });
   app.get("/availability", async (req, res) => {
     actor(req); res.json(await checkAvailability(db, parse(availabilityInput, req.query), now));

@@ -1,27 +1,33 @@
-import { Badge } from "@/components/ui/badge";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { BrowserRouter, Route, Routes } from "react-router";
+import { Layout } from "@/components/layout";
+import { Home } from "@/pages/home";
+import { NewReservation } from "@/pages/new-reservation";
+import { Approvals, ReservationDetail, ReservationList } from "@/pages/reservations";
+import { SessionProvider } from "@/lib/session";
+
+export function AppRoutes() {
+  return (
+    <Routes>
+      <Route element={<Layout />}>
+        <Route index element={<Home />} />
+        <Route path="rezervace/nova" element={<NewReservation />} />
+        <Route path="rezervace" element={<ReservationList />} />
+        <Route path="rezervace/:id" element={<ReservationDetail />} />
+        <Route path="lekar/schvalovani" element={<Approvals />} />
+        <Route path="*" element={<p className="text-muted-foreground">Stránka nebyla nalezena.</p>} />
+      </Route>
+    </Routes>
+  );
+}
+export const newQueryClient = () => new QueryClient({ defaultOptions: { queries: { retry: false, refetchOnWindowFocus: false } } });
 
 export function App() {
+  const [qc] = useState(newQueryClient);
   return (
-    <main className="mx-auto flex min-h-svh max-w-2xl flex-col justify-center gap-6 px-6 py-12">
-      <header className="flex flex-col gap-3">
-        <p className="text-sm font-medium text-muted-foreground">BookerDoc</p>
-        <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">Váš další termín u lékaře.</h1>
-        <p className="text-muted-foreground">Vyberte si službu a čas, který vám vyhovuje.</p>
-      </header>
-      <Card>
-        <CardHeader>
-          <Badge variant="secondary">Připravujeme</Badge>
-          <CardTitle><h2>Online objednání</h2></CardTitle>
-          <CardDescription>Rezervace zatím nejsou dostupné.</CardDescription>
-        </CardHeader>
-        <CardContent>
-          <p className="text-sm text-muted-foreground">
-            Připravujeme výběr dostupných termínů podle pracovní doby vašeho lékaře
-            a délky zvolené služby. Potvrzení rezervace vám přijde e-mailem.
-          </p>
-        </CardContent>
-      </Card>
-    </main>
+    <QueryClientProvider client={qc}>
+      <SessionProvider><BrowserRouter><AppRoutes /></BrowserRouter></SessionProvider>
+    </QueryClientProvider>
   );
 }
