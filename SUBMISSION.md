@@ -8,7 +8,7 @@
 - Team / exercise group: TODO(tým: skupina cvičení)
 - Members (name, student ID): Jan Horák (HOR0590), Štěpán Rychlý (RYC0095), Daniel Krásný (KRA0718)
 - Repository URL: https://github.com/ethanjojo/reservationsystem-swi
-- Final submitted commit/tag: TODO(tým): commit master po všech PR; `c09-rc1` zatím nevytvořen. Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt))
+- Final submitted commit/tag: TODO(tým): commit master po všech PR; tag `c09-rc1` na `ba0fc0f` (lokálně vytvořen, push provede tým). Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt))
 - Build, run, test instructions: [README.md](README.md), sekce „Spuštění“ a „C09 — čistý checkout“; jeden příkaz `node scripts/verify.mjs`
 - Test data/configuration instructions: `.env.example` (demo tokeny), `npm run db:seed`; testovací DB `bookerdoc_test` (README)
 
