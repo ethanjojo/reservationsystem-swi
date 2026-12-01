@@ -41,7 +41,7 @@
 | Executed test results, version | [c09-verify-ba0fc0f.txt](docs/evidence/c09-verify-ba0fc0f.txt), [c09-mutation-check.txt](docs/evidence/c09-mutation-check.txt) |
 | Findings, changes, ops/validation evidence | [evidence-and-evolution.md](docs/evidence-and-evolution.md) (C07 F1–F3, C10, C11, C12) |
 
-- Known limitations / unverified claims: demo tokeny místo autentizace (R-06), notifikace jen stub a `FAILED` bez monitoringu (R-07), souběh jen v 1 procesu, obnova dat NOT VERIFIED, `GET /doctors` a `GET /reservations` bez C08 Change Card ([záznam C09 §1](docs/c09/c09-release-record.md)), C12 studie zatím neproběhla.
+- Known limitations / unverified claims: demo tokeny místo autentizace (R-06), notifikace jen stub a `FAILED` bez monitoringu (R-07), souběh jen v 1 procesu a při 10 souběžných Confirm občas HTTP 500 místo 409 (Prisma `P2034`/`P2028`; data zůstávají konzistentní, žádné dvojí potvrzení, viz [quality-measurement.md](docs/c04/quality-measurement.md)), obnova dat NOT VERIFIED, `GET /doctors` a `GET /reservations` bez C08 Change Card ([záznam C09 §1](docs/c09/c09-release-record.md)), C12 studie zatím neproběhla.
 
 ## 4. Index of existing deliverables / Index existujících výstupů
 
