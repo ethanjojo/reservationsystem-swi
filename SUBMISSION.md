@@ -8,7 +8,7 @@
 - Team / exercise group: BookerDoc (Horák, Rychlý, Krásný) / cvičení úterý 12:30
 - Members (name, student ID): Jan Horák (HOR0590), Štěpán Rychlý (RYC0095), Daniel Krásný (KRA0718)
 - Repository URL: https://github.com/ethanjojo/reservationsystem-swi
-- Final submitted commit/tag: TODO(tým): hash posledního commitu ZIPu doplnit po finálním pushi (SUBMISSION.md sám svůj commit obsahovat nemůže, rozdíl oproti ZIPu uvést zde). Release candidate: tag `c09-rc1` = `ba0fc0f` (push provede tým). Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt))
+- Final submitted commit/tag: TODO(tým): hash posledního commitu ZIPu doplnit po finálním pushi (SUBMISSION.md sám svůj commit obsahovat nemůže, rozdíl oproti ZIPu uvést zde). Release candidate: tag `c09-rc1` = `ba0fc0f` (push provede tým). Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [druhý člen týmu](docs/evidence/c09-clean-checkout-linux-horak.txt))
 - Build, run, test instructions: [README.md](README.md), sekce „Spuštění“ a „C09 — čistý checkout“; jeden příkaz `node scripts/verify.mjs`
 - Test data/configuration instructions: `.env.example` (demo tokeny), `npm run db:seed`; testovací DB `bookerdoc_test` (README)
 
@@ -54,7 +54,7 @@
 | C06 | [assessment-holy-trio.md](docs/c06/assessment-holy-trio.md) (hodnocení jiného týmu), [vypořádání F1–F3](docs/evidence-and-evolution.md#c07--vypořádání-c06-findings) |
 | C07/C08 (CP1) | [technical-design-review.md](docs/c08/technical-design-review.md), [registr rizik](docs/evidence-and-evolution.md#registr-rizik--c07c08), [status report](docs/c08/C08_Project_Status_BookerDoc.pptx), tag `c08-reporting-baseline` |
 | C08 | Controlled Change: rekonstruováno zpětně v [C09 záznamu §0](docs/c09/c09-release-record.md). Gap: samostatná Change Card nebyla |
-| C09 | [release record](docs/c09/c09-release-record.md), [manifest](docs/c09/rc-manifest.md), [verify](docs/evidence/c09-verify-ba0fc0f.txt), [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [mutation](docs/evidence/c09-mutation-check.txt). CI zelené na `ba0fc0f` ([run](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067)), PR #14 APPROVED. Gap: review bez zapsaných otázek, tag RC, manifest `TBD` |
+| C09 | [release record](docs/c09/c09-release-record.md), [manifest](docs/c09/rc-manifest.md), [verify](docs/evidence/c09-verify-ba0fc0f.txt), [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [clean checkout druhého člena](docs/evidence/c09-clean-checkout-linux-horak.txt), [mutation](docs/evidence/c09-mutation-check.txt). CI zelené na `ba0fc0f` ([run](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067)), PR #14 APPROVED. Gap: review bez zapsaných otázek, tag RC, manifest `TBD` |
 | C10 | [C10 — Provozní situace a logy](docs/evidence-and-evolution.md#c10--provozní-situace-a-logy) |
 | C11 | [Plán validace A–D](docs/evidence-and-evolution.md#c11--plán-validace-ad) |
 | C12 | [C12 — Validace (provedení)](docs/evidence-and-evolution.md#c12--validace-provedení). **Stav: NOT RUN, doplnit po sezení** |

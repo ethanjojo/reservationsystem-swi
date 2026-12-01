@@ -78,9 +78,11 @@ uložený stav se čte samostatným dotazem. Reálné doručení e-mailu: **NOT 
 
 ## 5. Nezávislá reprodukce (čistý checkout)
 
-Reproducer: Daniel Krásný, vlastní stroj, nový adresář. Postup: [README, sekce C09](../../README.md#c09--čistý-checkout-a-release-candidate).
+Reproducer: **Jan Horák (druhý člen týmu)**, nový klon, 2026-12-01; předtím běh na stroji D. Krásného. Postup: [README, sekce C09](../../README.md#c09--čistý-checkout-a-release-candidate).
 Záznam: `docs/evidence/c09-clean-checkout-<os>.txt` (šablona: [c09-clean-checkout-TEMPLATE.txt](../evidence/c09-clean-checkout-TEMPLATE.txt)).
-Výsledek: **PASS s omezením** na `ba0fc0f`, viz [c09-clean-checkout-linux.txt](../evidence/c09-clean-checkout-linux.txt): nový klon, Node 24, `verify.mjs`, mutation check a smoke prošly. Omezení: spustil Claude Code na stroji D. Krásného, klon z lokálního repo, stejný Docker engine; není to čistý cizí stroj. Web smoke (krok 9) NOT RUN. (Lokální běh autora v §3 se nepočítá jako nezávislá reprodukce.) Nezdokumentovaná lokální oprava = první pokus selhal a README se doplní.
+Výsledek druhého člena (J. Horák): **PASS** na větvi `feat/c12-validation-execution`, commit `7dc51ad` (nikoli `ba0fc0f`): `npm ci`, migrace, seed, `verify.mjs` (unit 75, integrace 128, web 8, build, typecheck) a F1 mutation check prošly, [c09-clean-checkout-linux-horak.txt](../evidence/c09-clean-checkout-linux-horak.txt). Provedeno na vlastním stroji J. Horáka. Omezení: jiný commit než RC, neprovedl smoke (`demo:c02`, web), F3 ani review obsahu PR #14.
+
+Dřívější běh: **PASS s omezením** na `ba0fc0f`, viz [c09-clean-checkout-linux.txt](../evidence/c09-clean-checkout-linux.txt): nový klon, Node 24, `verify.mjs`, mutation check a smoke prošly. Omezení: spustil Claude Code na stroji D. Krásného, klon z lokálního repo, stejný Docker engine; není to čistý cizí stroj. Web smoke (krok 9) NOT RUN. (Lokální běh autora v §3 se nepočítá jako nezávislá reprodukce.) Nezdokumentovaná lokální oprava = první pokus selhal a README se doplní.
 
 ## 6. Identita release a rollback
 
@@ -90,7 +92,7 @@ Viz [rc-manifest.md](rc-manifest.md).
 
 | | |
 | --- | --- |
-| Stav | **CONDITIONAL (navrženo, tým potvrdí)**. Důkazy: CI zelené na `ba0fc0f`, čistý checkout PASS s omezením, review APPROVED (bez obsahu). Podmínky zůstávají: I-02, review bez zapsaných otázek, push tagu `c09-rc1`, obnova po ztrátě celého volume NOT VERIFIED (zkouška dump/restore do druhé DB prošla) |
+| Stav | **CONDITIONAL (navrženo, tým potvrdí)**. Důkazy: CI zelené na `ba0fc0f`, čistý checkout PASS (D. Krásný na `ba0fc0f`, druhý člen J. Horák na `7dc51ad`), review APPROVED (bez obsahu). Podmínky zůstávají: I-02, review bez zapsaných otázek, push tagu `c09-rc1`, obnova po ztrátě celého volume NOT VERIFIED (zkouška dump/restore do druhé DB prošla) |
 | Owner | navrženo: Štěpán Rychlý (tým potvrdí) |
 | Chybějící důkazy | obsahová disposition review (§2), běh F3 skriptu v CI po merge, push tagu `c09-rc1`, schválení spec v0.2 (I-02) |
 | Změna rozhodnutí | zelený `verify.mjs` na RC commitu v CI + log z čistého checkoutu + review disposition |

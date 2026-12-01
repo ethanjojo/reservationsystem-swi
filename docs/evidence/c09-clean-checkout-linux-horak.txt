@@ -1,0 +1,29 @@
+C12 — čistý běh na větvi feat/c12-validation-execution (SKUTEČNÝ výsledek)
+Reproducer: Jan Horák
+Datum: 2026-12-01
+Branch / commit: feat/c12-validation-execution / 7dc51ad1f6ca842add18a996c4bb0097effcd2b6
+OS: Fedora 43, Linux 7.3.6-100.fc43.x86_64 (x86_64)    node -v: v24.14.1 (nvm)    npm -v: 11.11.0
+Docker (Server): Docker Engine - Community 29.10.1 (rootless)
+.env z .env.example beze změn? ANO
+
+Příkazy a výsledek (exit code, klíčový řádek výstupu):
+ 1 git clone ~/reservationsystem-swi /tmp/bookerdoc-c12-review && git checkout feat/c12-validation-execution : exit 0; 7dc51ad
+ 2 npm ci                                                      : exit 0; added 940 packages in 6s
+ 3 cp .env.example .env                                        : exit 0
+ 4 docker compose up -d --wait                                 : exit 0; Container bookerdoc-db-1 Healthy, Container bookerdoc-db-test-1 Healthy
+ 5 npm run db:migrate && npm run db:seed                       : exit 0 / exit 0; 5 migrations found (No pending migrations to apply), seed OK
+ 6 node scripts/verify.mjs --skip-install                      : exit 0
+   - typecheck                                                 : PASS (exit 0)
+   - unit (no DB)                                              : PASS (exit 0); Test Files 3 passed (3), Tests 75 passed (75)
+   - integration (PostgreSQL bookerdoc_test)                   : PASS (exit 0); Test Files 5 passed (5), Tests 128 passed (128)
+   - web tests                                                 : PASS (exit 0); Test Files 3 passed (3), Tests 8 passed (8)
+   - build                                                     : PASS (exit 0)
+ 7 node scripts/mutation-check.mjs                             : exit 0; Tests 2 failed | 126 passed (128); F1 mutant killed (>=2 failing tests): YES; constraint restored: YES
+ 8 docker compose down && rm -rf /tmp/bookerdoc-c12-review     : exit 0
+
+Výsledek: PASS
+
+Poznámky týmu k tomuto záznamu (doplněno při zařazení do repozitáře, mimo výše uvedený výstup):
+- Testováno na větvi `feat/c12-validation-execution` v commitu 7dc51ad, ne na RC `ba0fc0f` (jiný commit než [c09-clean-checkout-linux.txt](c09-clean-checkout-linux.txt)).
+- Běh provedl Jan Horák na vlastním stroji (jiný stroj než dřívější běh D. Krásného).
+- Neprovedeno: smoke (`demo:c02`, `dev:web`), F3 mutation check a C04 měření (kroky 8 a 9 šablony C09), review obsahu PR #14.
