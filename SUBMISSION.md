@@ -5,10 +5,10 @@
 ## 1. Identification / Identifikace
 
 - Project / reservation domain: BookerDoc, rezervace termínů u lékařů
-- Team / exercise group: TODO(tým: skupina cvičení)
+- Team / exercise group: BookerDoc (Horák, Rychlý, Krásný) / cvičení úterý 12:30
 - Members (name, student ID): Jan Horák (HOR0590), Štěpán Rychlý (RYC0095), Daniel Krásný (KRA0718)
 - Repository URL: https://github.com/ethanjojo/reservationsystem-swi
-- Final submitted commit/tag: TODO(tým): commit master po všech PR; tag `c09-rc1` na `ba0fc0f` (lokálně vytvořen, push provede tým). Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt))
+- Final submitted commit/tag: TODO(tým): hash posledního commitu ZIPu doplnit po finálním pushi (SUBMISSION.md sám svůj commit obsahovat nemůže, rozdíl oproti ZIPu uvést zde). Release candidate: tag `c09-rc1` = `ba0fc0f` (push provede tým). Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt))
 - Build, run, test instructions: [README.md](README.md), sekce „Spuštění“ a „C09 — čistý checkout“; jeden příkaz `node scripts/verify.mjs`
 - Test data/configuration instructions: `.env.example` (demo tokeny), `npm run db:seed`; testovací DB `bookerdoc_test` (README)
 
@@ -27,7 +27,7 @@
 
 - Selected functionality: pacient si vytvoří a potvrdí rezervaci u lékaře se schvalováním, lékař schválí, pacient může zrušit (Create → Confirm → Approve → Cancel; vlákno C03/C05/C07).
 - User goal, scope and success outcome: Pacient získá skutečně potvrzený termín (`CONFIRMED`, blokuje slot) a ví, kdy je potvrzený. Mimo rozsah: reálné notifikace, produkční přihlášení, více instancí.
-- Relevant scenario IDs: TODO(tým) doplnit podle [v02.md](docs/c02/v02.md) (hlavní + kolize při schválení, A3 v [architecture-and-decisions.md](docs/architecture-and-decisions.md))
+- Relevant scenario IDs: [v02.md](docs/c02/v02.md): hlavní OP-03 Confirm (REQ-03, REQ-04) → OP-05 Approve (REQ-08) → OP-04 Cancel (BR-03); alternativní/chybové průchody: kolize při Confirm a Approve (409 `RESERVATION_CONFLICT`, REQ-04, REQ-09), pozdní Cancel (`CANCELLATION_TOO_LATE`), Reject (OP-06), vypršení žádosti (OP-07, REQ-07); v [architecture-and-decisions.md](docs/architecture-and-decisions.md) sekce A3 (kolize při schválení)
 
 | Existing artifact / claim | Exact path + locator |
 |---|---|
