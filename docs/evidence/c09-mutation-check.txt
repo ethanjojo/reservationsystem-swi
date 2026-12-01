@@ -16,3 +16,8 @@ F1 mutant killed (>=2 failing tests): YES; constraint restored: YES
 M1 (START_MUST_BE_FUTURE before source-state check): npm run test:unit -w @bookerdoc/api -> Tests 1 failed | 74 passed (75); x C05-12 (C06 F3): DD-05 checks source state before future start
 M2 (OUTSIDE_WORKING_WINDOW before START_MUST_BE_FUTURE): -> Tests 2 failed | 73 passed (75); x C05-12 ... confirm, x C05-12 ... approve
 Unmutated after restore: Tests 75 passed (75)
+
+## F3 scripted (2026-12-01, commit ba0fc0f + scripts/mutation-check-f3.mjs): node scripts/mutation-check-f3.mjs (exit 0)
+M1 START_MUST_BE_FUTURE before source-state check: 1 failed, 74 passed -> KILLED
+M2 OUTSIDE_WORKING_WINDOW before START_MUST_BE_FUTURE: 2 failed, 73 passed -> KILLED
+file restored byte-identical: YES; unmutated: 75 passed, 0 failed

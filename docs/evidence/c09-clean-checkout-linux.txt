@@ -1,0 +1,22 @@
+C09 — čistý checkout (SKUTEČNÝ výsledek)
+Reproducer: běh spustil Claude Code na stroji Daniela Krásného (nový klon, jiný adresář); zápis a vyhodnocení: Daniel Krásný
+            (ověřit/potvrdit, viz poznámka na konci)      Datum: 2026-12-01
+Commit / tag: ba0fc0f (master po PR #16; bez tagu c09-rc1)   Adresář (nový, prázdný): scratchpad session, git clone lokálního repozitáře
+OS: Fedora 43, Linux 7.3.6                node -v: v24.14.1 (nvm)       npm -v: 11.11.0
+Docker (Server): 29.10.1                  Proměnné: .env z .env.example beze změn? ANO
+
+Příkazy a výsledek:
+ 1 git clone <lokální repo> && git checkout ba0fc0f           : OK
+ 2 npm ci                                                      : exit 0
+ 3 cp .env.example .env                                        : OK
+ 4 docker compose up -d --wait                                 : kontejnery již běžely (healthy)
+ 5 npm run db:migrate && npm run db:seed                       : exit 0 / exit 0
+ 6 node scripts/verify.mjs --skip-install                      : exit 0, typecheck, unit, integrace, web, build PASS (docs/evidence/c09-verify-ba0fc0f.txt, bez DIRTY)
+ 7 node scripts/mutation-check.mjs                             : exit 0
+ 8 smoke: npm run start -w @bookerdoc/api ; npm run demo:c02   : /health 200, demo exit 0 (CANCELLED / REJECTED / CANCELLED potvrzeno čtením)
+ 9 smoke web: npm run dev:web                                  : NOT RUN v tomto běhu
+
+Nezdokumentované zásahy: žádné kromě volby Node 24 přes nvm (systémový výchozí Node je 26; README to požaduje).
+Blocker: žádný.
+Výsledek: PASS (kroky 1–8; krok 9 NOT RUN)
+Poznámky a omezení: klon z lokálního repozitáře, nikoli z GitHubu; stejný stroj a stejný Docker engine jako vývoj (sdílené DB kontejnery), proto je to slabší nezávislost než čistý stroj. Krok 8 zapsal testovací data do vývojové DB.
