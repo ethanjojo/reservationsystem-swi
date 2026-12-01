@@ -10,8 +10,9 @@ const file = fileURLToPath(new URL("../apps/api/src/reservations/lifecycle.ts", 
 const npm = process.platform === "win32" ? "npm.cmd" : "npm";
 const unit = () => {
   const r = spawnSync(npm, ["run", "test:unit", "-w", "@bookerdoc/api"], { cwd: root, encoding: "utf8", shell: process.platform === "win32" });
-  const text = `${r.stdout}${r.stderr}`;
-  const line = /^\s*Tests\s+(.*)$/m.exec(text)?.[1] ?? ""; // vitest "Tests  1 failed | 74 passed (75)", not the "Test Files" line
+  const text = `${r.stdout}${r.stderr}`.replace(/\x1b\[[0-9;]*m/g, ""); // CI prints colour codes; strip them before parsing
+  const line = /^\s*Tests\s+(.*)$/m.exec(text)?.[1]; // vitest "Tests  1 failed | 74 passed (75)", not the "Test Files" line
+  if (line === undefined) throw new Error("Could not find the vitest 'Tests' summary line; refusing to treat an unreadable run as a result.");
   return { status: r.status, failed: Number(/(\d+) failed/.exec(line)?.[1] ?? 0), passed: Number(/(\d+) passed/.exec(line)?.[1] ?? 0) };
 };
 
