@@ -1,9 +1,9 @@
 C12 — záznam sezení (A1, A2, Scénář 1 a 2), účastník P1
 Datum: 2026-12-01, 01:58–02:11 (Europe/Prague)   Prohlížeč: Google Chrome
-Testovaná verze: větev feat/c12-validation-execution (přesný commit: NEUVEDENO, doplnit)
+Testovaná verze: větev feat/c12-validation-execution, commit 738287855b9a17e5e3f6ca5ed9578091013d75e7 (7382878)
 Instance: izolovaná vývojová DB na samostatné instanci pro externí testování; po sezení omylem smazána, proto níže jen výpisy, které tým pořídil v průběhu.
-Přítomen člen týmu (D. Krásný). Účastník P1: externí osoba (profil a zda proxy: NEUVEDENO, doplnit).
-Pomoc od týmu během úkolů: NEUVEDENO, doplnit. Kdo klikl „Schválit“ v roli Lékař: NEUVEDENO (zpráva uvádí, že P1 přepnul roli a schválil).
+Přítomen člen týmu (D. Krásný). Účastník P1: externí osoba, student; je to zástupce (proxy) cílového uživatele, ne skutečný pacient.
+Pomoc od týmu během úkolů: žádná (potvrdil člen týmu). Roli lékaře ve Scénáři 1 provedl člen týmu (D. Krásný): schválil žádost v roli Lékař; P1 pacienta ovládal sám. Pozn.: zpráva P1 níže v bodě 4 formuluje schválení tak, jako by je provedl P1; správně je, že ho provedl člen týmu.
 
 ## 1. Zpráva účastníka P1 (doslova, jak byla předána; pomocí LLM pro zápis, aplikaci ovládal P1)
 
