@@ -39,10 +39,9 @@ Ověřit: `git diff --stat 1b3c1fb..<RC> -- apps apps/api/prisma docs`.
 
 | Položka | Hodnota |
 | --- | --- |
-| Reviewer | Plánováno: Daniel Krásný. **Skutečně:** na PR #14 (autor Daniel Krásný) je GitHub review `APPROVED` od uživatele ethanjojo (J. Horák), 2026-11-30, **bez textu**. Obdobně PR #15 a #16 |
-| Zpochybněný předpoklad | NOT RUN — v approvalu žádný zapsaný předpoklad ani otázka. K doplnění reviewerem (a ne autorem). Návrh otázek: (a) čte F1 test uložený stav v samostatném čtení? (b) odpovídá pořadí C05-12 DD-05? (c) přidaly `GET /reservations` a `GET /doctors` autorizaci BR-05 (scope podle aktora)? |
-| Disposition | APPROVED bez komentáře (PR #14 mergnut 2026-11-30). Obsahová disposition k otázkám (a)–(c) NOT RUN |
-| Odkaz | https://github.com/ethanjojo/reservationsystem-swi/pull/14 |
+| Schválení před merge | Jan Horák (`ethanjojo`) schválil PR #14 Daniela Krásného. [Schválení](https://github.com/ethanjojo/reservationsystem-swi/pull/14#pullrequestreview-6122320922) je bez textu. |
+| Technické posouzení po merge | [Komentář k PR #14](https://github.com/ethanjojo/reservationsystem-swi/pull/14#issuecomment-7309889267). F1-HTTP ověřuje konflikt a počet potvrzených rezervací samostatným čtením PostgreSQL. Stav `DRAFT` odmítnuté rezervace ověřuje samostatný test běžné kolize. C05-12 ověřuje pořadí chyb DD-05 u Confirm i Approve. |
+| Vypořádání | Popis F1-HTTP je upřesněný v §3. Automatizovaný F3 mutation check prošel v [CI pro C12](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46555052047). Obsahové posouzení vlastním vyjádřením člena týmu zůstává k doložení. |
 
 ## 3. Testy (expected před během, actual po běhu)
 
@@ -50,7 +49,7 @@ Příkazy se spouštějí na RC commitu; výstup do `docs/evidence/c09-verify-<c
 
 | Test ID | Oracle | Příkaz | Expected | Actual | Výsledek |
 | --- | --- | --- | --- | --- | --- |
-| F1-HTTP | BR-01/BR-02: 08:30 a 09:30 vedle CONFIRMED 09:00–09:30 → 200; 09:15 → 409, zůstane DRAFT | `npm test` | PASS | test „C06 F1 / BR-01+BR-02“ ✓ (součást 126/126) | PASS (autor, `a174421` + necommitnuté C09 soubory) |
+| F1-HTTP | BR-01/BR-02: 08:30 a 09:30 vedle CONFIRMED 09:00–09:30 → 200; 09:15 → 409 `RESERVATION_CONFLICT`; samostatný dotaz do PostgreSQL potvrdí celkem tři rezervace ve stavu `CONFIRMED` | `npm test` | PASS | test „C06 F1 / BR-01+BR-02“ ✓ (součást 126/126) | PASS (autor, `a174421` + necommitnuté C09 soubory) |
 | F1-DB | přímý INSERT sousedních CONFIRMED prochází, překryv selže v PostgreSQL | `npm test` | PASS | „enforces reservation CHECK and EXCLUDE constraints directly in PostgreSQL“ ✓ | PASS (autor) |
 | F1-mutant | mutant `'[]'` shodí ≥ 2 testy, `'[)'` obnoveno | `node scripts/mutation-check.mjs` | exit 0 | 2 failed / 126, constraint po obnově `'[)'`, exit 0 | PASS (autor), [c09-mutation-check.txt](../evidence/c09-mutation-check.txt) |
 | F3-C05-12 | pořadí chyb DD-05 | `npm run test:unit` | 75/75 | 75 passed (75) | PASS (autor) |
@@ -74,7 +73,7 @@ uložený stav se čte samostatným dotazem. Reálné doručení e-mailu: **NOT 
 - CI `.github/workflows/ci.yml` (Project checks): běží na push do `master`, `codex/**`, `feat/**`, `fix/**` a na všechny PR,
   spouští `verify.mjs` a F1 `mutation-check.mjs`, nahrává log jako artefakt. Před C09 běžel jen typecheck, `npm test`,
   build a webové testy se nespouštěly.
-- F3 mutanty jsou nově skript `scripts/mutation-check-f3.mjs` (lokální běh na `ba0fc0f`: M1 a M2 killed, soubor obnoven, 75/75 po obnově; zapojení do CI je až v této větvi změn, poběží po merge). Lokální `verify.mjs` exit 0. CI ověřeno přes GitHub API 2026-12-01: `push master` `ba0fc0f` = success ([run 46537548067](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067): `verify` + F1 mutation check + upload artefaktu `c09-verify-log`). Předtím PR runy na `7afd3fc` (C09) success ([46527995652](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46527995652)).
+- F3 mutanty jsou nově skript `scripts/mutation-check-f3.mjs` (lokální běh na `ba0fc0f`: M1 a M2 killed, soubor obnoven, 75/75 po obnově; automatizovaný krok už prošel v [CI pro C12](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46555052047)). Lokální `verify.mjs` exit 0. CI ověřeno přes GitHub API 2026-12-01: `push master` `ba0fc0f` = success ([run 46537548067](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067): `verify` + F1 mutation check + upload artefaktu `c09-verify-log`). Předtím PR runy na `7afd3fc` (C09) success ([46527995652](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46527995652)).
 
 ## 5. Nezávislá reprodukce (čistý checkout)
 
@@ -92,7 +91,7 @@ Viz [rc-manifest.md](rc-manifest.md).
 
 | | |
 | --- | --- |
-| Stav | **CONDITIONAL (navrženo, tým potvrdí)**. Důkazy: CI zelené na `ba0fc0f`, čistý checkout PASS (D. Krásný na `ba0fc0f`, druhý člen J. Horák na `7dc51ad`), review APPROVED (bez obsahu), spec v0.2 schválena ústně J. Horákem (I-02). Podmínky zůstávají: písemné schválení v0.2 v PR (I-02), review bez zapsaných otázek, push tagu `c09-rc1`, obnova po ztrátě celého volume NOT VERIFIED (zkouška dump/restore do druhé DB prošla) |
+| Stav | **CONDITIONAL (navrženo, tým potvrdí)**. Důkazy: CI zelené na `ba0fc0f`, čistý checkout PASS (D. Krásný na `ba0fc0f`, druhý člen J. Horák na `7dc51ad`), schválení před merge a technické posouzení po merge (§2), spec v0.2 schválena ústně J. Horákem (I-02). Podmínky zůstávají: písemné schválení v0.2 v PR (I-02), obsahové posouzení vlastním vyjádřením člena týmu, push tagu `c09-rc1`, obnova po ztrátě celého volume NOT VERIFIED (zkouška dump/restore do druhé DB prošla) |
 | Owner | navrženo: Štěpán Rychlý (tým potvrdí) |
-| Chybějící důkazy | obsahová disposition review (§2), běh F3 skriptu v CI po merge, push tagu `c09-rc1` |
+| Chybějící důkazy | vyjádření člena týmu k technickému posouzení (§2), běh F3 skriptu v CI po merge C12, push tagu `c09-rc1` |
 | Změna rozhodnutí | zelený `verify.mjs` na RC commitu v CI + log z čistého checkoutu + review disposition |
