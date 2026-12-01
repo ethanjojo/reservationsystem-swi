@@ -20,7 +20,7 @@
 | Check Availability | YES | YES | YES | YES | v02.md BR-02; stejné testy; informativní čtení, nerezervuje kapacitu |
 | Confirm Reservation | YES | YES | YES | YES | BR-05, BR-02, `reservation_no_overlap` (F1), [mutation check](docs/evidence/c09-mutation-check.txt) |
 | Cancel Reservation | YES | YES | YES | YES | BR-03 (24 h), `lifecycle.test.ts`; C11 C2 podmínka (2) v živém systému neověřena |
-| Approval workflow (C02 v0.2) | YES | YES | YES | PARTLY | Approve/Reject/expirace v testech; schválení spec týmem PENDING (I-02); expirace v reálném čase neověřena |
+| Approval workflow (C02 v0.2) | YES | YES | YES | PARTLY | Approve/Reject/expirace v testech; schválení spec v0.2: J. Horák (vlastník I-02) ústně 2026-12-01, bez písemného review v PR; expirace v reálném čase neověřena |
 | Relevant business rules / invariant | YES | YES | YES | YES | BR-01…BR-05, souběh REQ-04/09 (2 požadavky, 1 proces), DB CHECK/EXCLUDE |
 
 ## 3. Declared completed functionality / Deklarovaná dokončená funkcionalita
@@ -48,7 +48,7 @@
 | Assignment | Existing artifact locations, version / evidence / gap |
 |---|---|
 | C01 | [docs/c01-plan.md](docs/c01-plan.md), [evidence-and-evolution.md](docs/evidence-and-evolution.md) (začátek), ADR-001…005 |
-| C02 | [v01.md](docs/c02/v01.md) (`c02-v0.1`), [v02.md](docs/c02/v02.md), [v02-impact.md](docs/c02/v02-impact.md) (`c02-v0.2`), [evidence/c02-*](docs/evidence/). Gap: týmové schválení v0.2 PENDING (I-02) |
+| C02 | [v01.md](docs/c02/v01.md) (`c02-v0.1`), [v02.md](docs/c02/v02.md), [v02-impact.md](docs/c02/v02-impact.md) (`c02-v0.2`), [evidence/c02-*](docs/evidence/). Schválení v0.2: ústně J. Horák 2026-12-01, bez písemného PR review (I-02) |
 | C03–C04 | [docs/c03/architecture.md](docs/c03/architecture.md), tag `c03-architecture`, [evidence/c03-*](docs/evidence/). C04 Quality & Measurement [quality-measurement.md](docs/c04/quality-measurement.md), [měření](docs/evidence/c04-concurrency-measurement.txt) (viz I-03) |
 | C05 | tag `c05-detailed-design`, [C05 Detailed Design](docs/architecture-and-decisions.md#c05-detailed-design), [c05 verification](docs/evidence-and-evolution.md#c05-dd-verification-evidence), [evidence/c05-*](docs/evidence/) |
 | C06 | [assessment-holy-trio.md](docs/c06/assessment-holy-trio.md) (hodnocení jiného týmu), [vypořádání F1–F3](docs/evidence-and-evolution.md#c07--vypořádání-c06-findings) |
@@ -63,5 +63,5 @@
 
 - What can actually be delivered and demonstrated: celý tok Create → Confirm → Approve/Reject → Cancel přes API a web UI, ověřený testy proti PostgreSQL ([verify log](docs/evidence/c09-verify-ba0fc0f.txt)) a smoke během čistého checkoutu. Dopad na skutečné uživatele: TODO po C12.
 - Most important engineering decision and trade-off: ADR-007 (jediný vlastník přechodů) a ADR-006 (transakční outbox, at-least-once, stub dodavatel).
-- Still incomplete / not verified: viz §3 omezení; C09 obsahová disposition review, RC tag; C12 studie; I-02 (schválení spec v0.2).
+- Still incomplete / not verified: viz §3 omezení; C09 obsahová disposition review, RC tag; C12 studie; písemné schválení spec v0.2 v PR chybí (I-02, ústně potvrzeno).
 - Release decision: TODO(tým): navrženo **CONDITIONAL** (CI zelené, čistý checkout PASS; C12 záznam musí být hotov, jinak HOLD). Důvody a odkazy doplnit po těchto důkazech.

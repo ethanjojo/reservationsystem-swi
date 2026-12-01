@@ -92,7 +92,7 @@ Viz [rc-manifest.md](rc-manifest.md).
 
 | | |
 | --- | --- |
-| Stav | **CONDITIONAL (navrženo, tým potvrdí)**. Důkazy: CI zelené na `ba0fc0f`, čistý checkout PASS (D. Krásný na `ba0fc0f`, druhý člen J. Horák na `7dc51ad`), review APPROVED (bez obsahu). Podmínky zůstávají: I-02, review bez zapsaných otázek, push tagu `c09-rc1`, obnova po ztrátě celého volume NOT VERIFIED (zkouška dump/restore do druhé DB prošla) |
+| Stav | **CONDITIONAL (navrženo, tým potvrdí)**. Důkazy: CI zelené na `ba0fc0f`, čistý checkout PASS (D. Krásný na `ba0fc0f`, druhý člen J. Horák na `7dc51ad`), review APPROVED (bez obsahu), spec v0.2 schválena ústně J. Horákem (I-02). Podmínky zůstávají: písemné schválení v0.2 v PR (I-02), review bez zapsaných otázek, push tagu `c09-rc1`, obnova po ztrátě celého volume NOT VERIFIED (zkouška dump/restore do druhé DB prošla) |
 | Owner | navrženo: Štěpán Rychlý (tým potvrdí) |
-| Chybějící důkazy | obsahová disposition review (§2), běh F3 skriptu v CI po merge, push tagu `c09-rc1`, schválení spec v0.2 (I-02) |
+| Chybějící důkazy | obsahová disposition review (§2), běh F3 skriptu v CI po merge, push tagu `c09-rc1` |
 | Změna rozhodnutí | zelený `verify.mjs` na RC commitu v CI + log z čistého checkoutu + review disposition |

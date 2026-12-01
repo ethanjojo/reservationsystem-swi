@@ -307,6 +307,7 @@ Návrh `d8396a3` → tests `d1bf1bd` → implementation `3967202` → tato evide
 **Otevřené issues (již nastalé problémy, nejde o rizika):**
 - **I-01** Opravy F1–F3 jsou od 3. 11. v [PR #12](https://github.com/ethanjojo/reservationsystem-swi/pull/12), ale nemají review a nejsou v `master`. → Owner: Štěpán Rychlý; review jiným členem (návrh D. Krásný) a merge do 6. 11. 2026.
 - **I-02** Specifikace v0.2 stále uvádí týmové schválení jako **PENDING** ([v02.md](c02/v02.md), stav). → Owner: Jan Horák; zaznamenat schválení v review a upravit stav do 10. 11. 2026.
+- **I-02 (aktualizace 2026-12-01)** Jan Horák (vlastník I-02) potvrdil schválení specifikace v0.2 ústně Danielu Krásnému; záznam pořídil D. Krásný, písemné review v PR neexistuje. Původní PENDING zůstává v historických záznamech výše.
 - **I-03** V repozitáři není žádný C04 artefakt (quality concern, criterion, measurement). C06 jej hodnotilo jako N/A, protože C04 nebylo týmovým odevzdáním. Pokud cvičící potvrdí opak, mění se na otevřenou mezeru. → Owner: Štěpán Rychlý; ověřit u cvičícího do 10. 11. 2026.
 - **I-03 (vyřešeno)** Podle zadání C06 byl C04 týmový krok, takže šlo o mezeru, ne N/A. Artefakt: [docs/c04/quality-measurement.md](c04/quality-measurement.md) (konzistence při souběhu, kritérium, měření `npm run measure:c04`, rozhodnutí). Hodnocení C06 výše zůstává historickým záznamem.
 - **I-04 (vyřešeno)** Systémový Node 20.17.0 na stroji Š. Rychlého neprojde `engine-strict`. Vyřešeno přenosným Node 24.19.0 a doplněnou sekcí README.
