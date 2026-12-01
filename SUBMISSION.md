@@ -41,7 +41,7 @@
 | Executed test results, version | [c09-verify-ba0fc0f.txt](docs/evidence/c09-verify-ba0fc0f.txt), [c09-mutation-check.txt](docs/evidence/c09-mutation-check.txt) |
 | Findings, changes, ops/validation evidence | [evidence-and-evolution.md](docs/evidence-and-evolution.md) (C07 F1–F3, C10, C11, C12) |
 
-- Known limitations / unverified claims: demo tokeny místo autentizace (R-06), notifikace jen stub a `FAILED` bez monitoringu (R-07), souběh jen v 1 procesu a při 10 souběžných Confirm občas HTTP 500 místo 409 (Prisma `P2034`/`P2028`; data zůstávají konzistentní, žádné dvojí potvrzení, viz [quality-measurement.md](docs/c04/quality-measurement.md)), obnova dat NOT VERIFIED, `GET /doctors` a `GET /reservations` bez C08 Change Card ([záznam C09 §1](docs/c09/c09-release-record.md)), C12 studie zatím neproběhla.
+- Known limitations / unverified claims: demo tokeny místo autentizace (R-06), notifikace jen stub a `FAILED` bez monitoringu (R-07), souběh jen v 1 procesu a při 10 souběžných Confirm občas HTTP 500 místo 409 (Prisma `P2034`/`P2028`; data zůstávají konzistentní, žádné dvojí potvrzení, viz [quality-measurement.md](docs/c04/quality-measurement.md)), obnova dat NOT VERIFIED, `GET /doctors` a `GET /reservations` bez C08 Change Card ([záznam C09 §1](docs/c09/c09-release-record.md)), C12 studie proběhla s jedním externím účastníkem (omezení v záznamu).
 
 ## 4. Index of existing deliverables / Index existujících výstupů
 
@@ -57,11 +57,11 @@
 | C09 | [release record](docs/c09/c09-release-record.md), [manifest](docs/c09/rc-manifest.md), [verify](docs/evidence/c09-verify-ba0fc0f.txt), [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [clean checkout druhého člena](docs/evidence/c09-clean-checkout-linux-horak.txt), [mutation](docs/evidence/c09-mutation-check.txt). CI zelené na `ba0fc0f` ([run](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067)), PR #14 APPROVED. Gap: review bez zapsaných otázek, tag RC, manifest `TBD` |
 | C10 | [C10 — Provozní situace a logy](docs/evidence-and-evolution.md#c10--provozní-situace-a-logy) |
 | C11 | [Plán validace A–D](docs/evidence-and-evolution.md#c11--plán-validace-ad) |
-| C12 | [C12 — Validace (provedení)](docs/evidence-and-evolution.md#c12--validace-provedení). **Stav: NOT RUN, doplnit po sezení** |
+| C12 | [C12 — Validace (provedení)](docs/evidence-and-evolution.md#c12--validace-provedení), [záznam sezení](docs/evidence/c12-validation-session.txt). Metody A a C provedeny 2026-12-01 s externím účastníkem, B a D `NOT RUN` |
 
 ## 5. Final engineering conclusion / Závěrečné technické zhodnocení
 
-- What can actually be delivered and demonstrated: celý tok Create → Confirm → Approve/Reject → Cancel přes API a web UI, ověřený testy proti PostgreSQL ([verify log](docs/evidence/c09-verify-ba0fc0f.txt)) a smoke během čistého checkoutu. Dopad na skutečné uživatele: TODO po C12.
+- What can actually be delivered and demonstrated: celý tok Create → Confirm → Approve/Reject → Cancel přes API a web UI, ověřený testy proti PostgreSQL ([verify log](docs/evidence/c09-verify-ba0fc0f.txt)) a smoke během čistého checkoutu. Validace C12 (1 externí účastník): úlohy A1 a A2 prošly podle oracle, nálezy (název tlačítka „Potvrdit rezervaci“, pozdní sdělení 24h pravidla) jsou v [C12 záznamu](docs/evidence-and-evolution.md#c12--validace-provedení).
 - Most important engineering decision and trade-off: ADR-007 (jediný vlastník přechodů) a ADR-006 (transakční outbox, at-least-once, stub dodavatel).
-- Still incomplete / not verified: viz §3 omezení; C09 obsahová disposition review, RC tag; C12 studie; písemné schválení spec v0.2 v PR chybí (I-02, ústně potvrzeno).
-- Release decision: TODO(tým): navrženo **CONDITIONAL** (CI zelené, čistý checkout PASS; C12 záznam musí být hotov, jinak HOLD). Důvody a odkazy doplnit po těchto důkazech.
+- Still incomplete / not verified: viz §3 omezení; C09 obsahová disposition review, RC tag; písemné schválení spec v0.2 v PR chybí (I-02, ústně potvrzeno).
+- Release decision: TODO(tým): tým je ochoten **READY** za podmínky, že jsou vyřízeny: obsahové review PR #14, push a zelené CI, hash finálního commitu. Do té doby **CONDITIONAL**. Důkazy: [verify](docs/evidence/c09-verify-ba0fc0f.txt), [CI](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067), [čisté checkouty](docs/evidence/c09-clean-checkout-linux-horak.txt), [C12](docs/evidence/c12-validation-session.txt). Omezení: souběh 10 požadavků (500 místo 409), proxy účastník v C12, stub notifikací.

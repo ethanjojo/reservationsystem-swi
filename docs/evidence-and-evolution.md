@@ -412,7 +412,7 @@ Klasifikace podle zadání: L × I, kde 1–2 = LOW, 3–4 = MEDIUM, 6–9 = HIG
 
 ## C11 — Plán validace (A–D)
 
-> **Stav: PŘIPRAVENO, NIC NEBYLO PROVEDENO.** Všechna pole „Výsledek“ jsou `NOT RUN`. Žádné PASS před C12; které metody se provedou, upřesní cvičící.
+> **Stav po C12:** metody **A** a **C** provedeny 2026-12-01 (viz [C12](#c12--validace-provedení)), metody **B** a **D** zůstávají `NOT RUN`. Výsledky A a C jsou zapsány u jednotlivých metod.
 > Plán je napsán nad `master` v commitu `a174421`; po sloučení C09 se verze přepíše na tag release candidate.
 
 ### Společný základ
@@ -441,7 +441,7 @@ Klasifikace podle zadání: L × I, kde 1–2 = LOW, 3–4 = MEDIUM, 6–9 = HIG
 - **Předem daný úspěch A1:** rezervace v požadovaný den, `status=CONFIRMED` (po schválení členem týmu v roli lékaře) **a** účastník správně řekne, že před schválením termín jistý není. Jen „PENDING_APPROVAL a účastník řekne ‚hotovo‘“ = **neúspěch** (nesoulad víry a stavu).
 - **Předem daný úspěch A2:** rezervace je `CANCELLED` a `GET /availability` pro daný termín vrací volno.
 - **Oracle:** `GET /reservations/:id`, `GET /availability`, SQL (viz základ).
-- **Výsledek:** `NOT RUN`.
+- **Výsledek (C12, 2026-12-01):** A1 **PASS** (f62fdb82 `CONFIRMED`, slot obsazený; účastník podle zprávy správně poznal stav „čeká“, doslovný citát nepřiložen) a A2 **PASS** (2e3d25a4 `CANCELLED`, slot volný). Záznam: [C12 — Validace](#c12--validace-provedení), [c12-validation-session.txt](evidence/c12-validation-session.txt).
 - **Co nezjistíme:** úspěšnost jiných uživatelů, dlouhodobou použitelnost, reálné chování pacientů v ordinaci; zjistíme jen překážky v těchto dvou úlohách.
 
 ### B — Strukturovaný rozhovor a použití
@@ -469,7 +469,7 @@ Klasifikace podle zadání: L × I, kde 1–2 = LOW, 3–4 = MEDIUM, 6–9 = HIG
 
 - **Poznámka k přípravě C2 (< 24 h):** rezervaci s termínem blízkým < 24 h nelze vytvořit klasickou cestou (UI nabízí volné sloty a Create vyžaduje budoucí začátek). Tým ji zkusí připravit přes API s časem v pracovním okně; přes API (Create → Confirm → Approve → Cancel, demo tokeny) to bez změny kódu **jde**, ale jen se startem v budoucnu a v pracovním okně, tedy až v den sezení (1. 12. 2026 ráno přes API ověřeno: Cancel → 409 `CANCELLATION_TOO_LATE`, stav zůstal `CONFIRMED`). Tým tedy rezervaci s blízkým termínem založí v den C12; jinak se C2 podmínka (2) označí `BLOCKED` a nepřepíše na úspěch.
 - **Jak účastník posoudí vhodnost:** po každém scénáři krátký dotazník (ano/ne + doslovný důvod): „Odpovídá to tomu, co byste od systému čekali? Vzal(a) byste to do ordinace? Co by vám vadilo?“
-- **Výsledek:** `NOT RUN`.
+- **Výsledek (C12, 2026-12-01):** C1 provedeno živě, podmínky (1), (3), (4) splněny, (2) nezachyceno (`NOT RUN`). C2: (1) a (2) provedeno (zrušení ≥ 24 h prošlo, < 24 h odmítnuto a termín zůstal `CONFIRMED`), (3) text důvodu je v UI až po potvrzení dialogu. Posouzení účastníkem v [c12-validation-session.txt](evidence/c12-validation-session.txt).
 - **Co nezjistíme:** formální schválení zákazníkem; proxy zadavatel vyjadřuje vlastní názor, nikoli názor ordinace.
 
 ### D — Krátký pilot
@@ -501,9 +501,9 @@ Klasifikace podle zadání: L × I, kde 1–2 = LOW, 3–4 = MEDIUM, 6–9 = HIG
 - [x] Aplikaci a seed lze bezpečně připravit (migrace, seed, API, UI Create/Confirm/Approve/Cancel ověřeny 1. 12. 2026; Reject, expirace a pilot D jako celek neověřeny).
 - [x] Limity všech čtyř metod a účastníka jsou uvedeny.
 - [ ] Plán je zapsán pod finálním commitem (po sloučení C09/C10).
-- [x] **Skutečné výsledky jsou `NOT RUN`.**
+- [x] Výsledky jsou zapsány jen u provedených metod (A, C); B a D jsou `NOT RUN`.
 
-**Metoda/metody provedené na C12:** upřesní cvičící později.
+**Metody provedené na C12:** A (A1, A2) a C (C1 živě, C2 částečně); B a D neprovedeny.
 
 ## C10 — Provozní situace a logy
 
@@ -557,13 +557,13 @@ handler 500 v `app.ts`, logování jen změn stavu v dispatcheru outboxu, událo
 
 ## C12 — Validace (provedení)
 
-> **Stav: PŘIPRAVENO, SEZENÍ NEPROBĚHLO.** Pole níže se vyplní až po skutečném běhu. Protokol: [C11 plán](#c11--plán-validace-ad).
+> **Stav: METODY A + C PROVEDENY 2026-12-01.** Surový záznam a oracle: [docs/evidence/c12-validation-session.txt](evidence/c12-validation-session.txt). Protokol: [C11 plán](#c11--plán-validace-ad).
 
 | Položka | Záznam |
 | --- | --- |
-| Metoda a otázka | A (A1, A2) + C1 živě. Dokáže cizí člověk získat skutečně potvrzený termín a poznat, že žádost čeká na lékaře? Zdůvodnění: hlavní riziko je záměna PENDING_APPROVAL za hotovo. Protokol: C11 A, C1. |
-| Provedení | NOT RUN: datum, testovaný commit/tag, účastník P1 (proxy? role), podmínky |
-| Výsledky | NOT RUN |
-| Zjištění | NOT RUN |
-| Rozhodnutí | NOT RUN |
-| Omezení | Předem: proxy účastník (student), malý počet, demo tokeny, stub notifikace, jeden lékař, B/C2/D neprovedeny. |
+| Metoda a otázka | A (A1, A2) + C1 živě. Dokáže cizí člověk získat skutečně potvrzený termín a poznat, že žádost čeká na lékaře? Zdůvodnění: hlavní riziko je záměna PENDING_APPROVAL za hotovo. Protokol: C11 A, C1. Navíc proběhlo posouzení C2 a odmítnutí zrušení < 24 h v UI. |
+| Provedení | 2026-12-01, 01:58–02:11, Google Chrome, větev `feat/c12-validation-execution` (přesný commit NEUVEDENO). Účastník P1: externí osoba (profil a proxy NEUVEDENO), souhlas ústně. Přítomen člen týmu. Samostatná izolovaná vývojová instance (DB po sezení omylem smazána, uchovány jen výpisy pořízené během sezení). Pomoc od týmu a kdo klikl „Schválit“: NEUVEDENO, zpráva uvádí, že role přepnul P1. |
+| Výsledky | A1: P1 vybral lékaře, službu, den a čas, všiml si upozornění na ruční schvalování, po „Potvrdit rezervaci“ viděl „Čeká na schválení“ a podle zprávy správně usoudil, že termín ještě není potvrzený. Po schválení `CONFIRMED`. **Oracle:** f62fdb82 `CONFIRMED`, `available:false` pro 2026-12-03 10:00. A2: P1 našel termín, zrušil jej přes dialog, `CANCELLED`. **Oracle:** 2e3d25a4 `CANCELLED`, `available:true` pro 2026-12-04 14:00. C2 < 24 h: tlačítko zrušit bylo aktivní, API zrušení odmítlo, UI ukázalo „…nejpozději 24 hodin předem“, b6f6c8a8 zůstal `CONFIRMED`. `approvalExpiresAt` odpovídá min(žádost + 24 h, začátek) u f62fdb82 i b6f6c8a8. |
+| Zjištění | **Fungovalo:** celý tok od výběru po potvrzení a zrušení prošel bez zapsané pomoci a stav v databázi odpovídá tomu, co UI ukázalo. Uživatel neprohlásil čekající žádost za hotovou. **Nefungovalo / zmátlo:** (1) tlačítko „Potvrdit rezervaci“ v kroku Koncept je pro lékaře se schvalováním matoucí, jde o odeslání žádosti (shoda s naším přípravným proklikem v C11). (2) 24h pravidlo je sděleno až v dialogu zrušení; u termínu < 24 h je tlačítko aktivní a chyba přijde po potvrzení. (3) Chybí upozornění po schválení či zamítnutí (stub notifikací, R-07). Podpora tvrzení: stav `CONFIRMED` a obsazení slotu u A1 a uvolnění slotu u A2 potvrzuje oracle. Zpochybněno: srozumitelnost názvu tlačítka a včasné sdělení 24h pravidla. |
+| Rozhodnutí | Ponechat základní tok a pravidla beze změny (podle oracle fungují). **Doporučeno změnit v další iteraci (neprovedeno):** u lékaře se schvalováním přejmenovat „Potvrdit rezervaci“ na „Odeslat žádost“, uvést 24h pravidlo už při objednávání a u termínu < 24 h zneaktivnit zrušení s vysvětlením. Notifikace zůstávají mimo rozsah (R-07). Aplikaci po studii jsme neměnili, testovaná verze tedy odpovídá odevzdané. |
+| Omezení | Jeden účastník (proxy nebo ne: NEUVEDENO), jedno sezení, jeden lékař se schvalováním. P1 si v jedné relaci vyzkoušel i roli lékaře, takže po schválení znal celý tok; úlohy A1 a A2 po sobě mohly ovlivnit druhou úlohu. Oracle je výpis člena týmu z instance, která už neexistuje, my jsme jej nemohli znovu ověřit. V oracle chybí čas schválení a samostatný dotaz po odmítnutém zrušení < 24 h. Doslovný citát P1 o jistotě termínu není přiložen. C1 (2) (neblokování slotu během čekání), metody B a D se neprováděly. Demo tokeny, stub notifikací. Neplatí pro skutečné pacienty ani pro více instancí. |
