@@ -15,7 +15,7 @@ složená a jako taková označená. Neobsahuje nic, co by tým nerozhodl.
 | --- | --- |
 | **Rozhodnutí** | ACCEPT F1, F2, F3 (VERIFIED FINDING), owner Štěpán Rychlý |
 | **Before** | `1b3c1fb` = tag `c05-detailed-design` (assessed baseline C06): 120/120 integration, 72/72 unit |
-| **After (RC)** | `ba0fc0f` na `master` po PR #16 (RC identita: [manifest](rc-manifest.md)); tag `c09-rc1` (lokální anotovaný tag na `ba0fc0f`, push provede tým) |
+| **After (RC)** | `ba0fc0f` na `master` po PR #16 (RC identita: [manifest](rc-manifest.md)); anotovaný tag `c09-rc1` na `ba0fc0f`, publikován na GitHubu |
 | **F1** | AC: sousední `[start,end)` CONFIRMED nekolidují, překryv → 409, autoritativně `reservation_no_overlap`. Mutant `'[]'` musí shodit testy |
 | **F2** | AC: C03 G2/G3/H1/H2 a ADR-007 odpovídají call path (`reservationLifecycle.evaluate`, 2 průchody) |
 | **F3** | AC: pořadí chyb DD-05 (INVALID_STATE před START_MUST_BE_FUTURE před OUTSIDE_WORKING_WINDOW) hlídá test C05-12 |
@@ -93,6 +93,6 @@ Viz [rc-manifest.md](rc-manifest.md).
 | | |
 | --- | --- |
 | Stav | **CONDITIONAL** (potvrzeno vlastníkem Š. Rychlým 2026-12-07, viz §2). Důkazy: CI zelené na `ba0fc0f` a na větvi C12 včetně F3 a C04 kroků ([extrakt](../evidence/c09-pr14-review-extract.md)), dva čisté checkouty (D. Krásný na `ba0fc0f`, J. Horák na vlastním stroji na `7dc51ad`), schválení PR #14 před merge a technické posouzení J. Horáka po merge, vyjádření vlastníka F1–F3, validace C12 ([záznam](../evidence-and-evolution.md#c12--validace-provedení)) |
-| Podmínky | (1) písemné schválení spec v0.2 v PR nebo issue (I-02, zatím jen ústní od J. Horáka), (2) publikování tagu `c09-rc1` (`ba0fc0f`) na GitHub, (3) přiznaná omezení: souběh 10 požadavků občas vrací 500 místo 409 ([C04](../c04/quality-measurement.md)), obnova po ztrátě celého volume NOT VERIFIED (dump/restore do druhé DB prošel), notifikace jen stub, identita jen demo tokeny, jeden externí proxy účastník v C12 |
+| Podmínky | (1) písemné schválení spec v0.2 v PR nebo issue (I-02, zatím jen ústní od J. Horáka), (2) přiznaná omezení (tag `c09-rc1` na `ba0fc0f` je publikován): souběh 10 požadavků občas vrací 500 místo 409 ([C04](../c04/quality-measurement.md)), obnova po ztrátě celého volume NOT VERIFIED (dump/restore do druhé DB prošel), notifikace jen stub, identita jen demo tokeny, jeden externí proxy účastník v C12 |
 | Owner | Štěpán Rychlý |
-| Co změní rozhodnutí na READY | podmínky (1) a (2) splněny a tým to potvrdí písemně (komentář v PR #17 nebo issue). Omezení (3) zůstávají vyjmenovaná jako známá omezení stanoveného rozsahu |
+| Co změní rozhodnutí na READY | podmínka (1) splněna a tým to potvrdí písemně (komentář v PR nebo issue). Omezení (2) zůstávají vyjmenovaná jako známá omezení stanoveného rozsahu |

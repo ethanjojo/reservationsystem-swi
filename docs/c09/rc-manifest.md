@@ -1,10 +1,10 @@
 # C09 — Release Candidate manifest
 
-Stav: **vyplněno 2026-12-01 z reálného běhu na RC commitu `ba0fc0f`**. Zbývá `TBD` jen u položek, které neběžely. Tag je zatím jen lokální, push provede tým.
+Stav: **vyplněno 2026-12-01 z reálného běhu na RC commitu `ba0fc0f`**. Zbývá `TBD` jen u položek, které neběžely. Tag `c09-rc1` je publikován na GitHubu.
 
 | Položka | Hodnota |
 | --- | --- |
-| Commit / tag | `ba0fc0f7df0fa2123859fe36cb05099c9e31ee26` (master po PR #16) / anotovaný tag `c09-rc1` (vytvořen lokálně po zeleném CI [run 46537548067](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067) a čistém checkoutu [c09-clean-checkout-linux.txt](../evidence/c09-clean-checkout-linux.txt)). Dokumentační commity po `ba0fc0f` (tento manifest, C12) RC nemění |
+| Commit / tag | `ba0fc0f7df0fa2123859fe36cb05099c9e31ee26` (master po PR #16) / anotovaný tag `c09-rc1` (vytvořen po zeleném CI [run 46537548067](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067) a čistém checkoutu [c09-clean-checkout-linux.txt](../evidence/c09-clean-checkout-linux.txt)). Dokumentační commity po `ba0fc0f` (tento manifest, C12) RC nemění |
 | Předchozí baseline | `c08-reporting-baseline`, assessed `1b3c1fb` (`c05-detailed-design`) |
 | Artefakty | `apps/api/dist`, `apps/web/dist` z `npm run build`. Archiv: `tar --sort=name --mtime=2000-01-01 --owner=0 --group=0 --numeric-owner -czf bookerdoc-ba0fc0f.tgz apps/api/dist apps/web/dist`, sha256: `fb70f20c1f5ce7ab6a8d0df191198cec65e6de01b1235f7c62dce57024b853dd` (build z čistého klonu `ba0fc0f`; bit-for-bit reprodukovatelnost buildu NOT VERIFIED) |
 | Dependency lock | `package-lock.json`, sha256: `d1f333dc3ff233d24cc065cbe7b0d5db400a001b8a7d42c9b1ea04b051968e84` |
