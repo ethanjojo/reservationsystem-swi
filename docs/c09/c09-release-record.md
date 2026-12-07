@@ -1,7 +1,7 @@
 # C09 — Integration, CI and Release Record
 
-**Tým:** BookerDoc (Horák, Rychlý, Krásný). **Stav záznamu:** rozpracováno. Políčka `NOT RUN` doplní skutečný běh,
-nic zde není předvyplněný PASS. Postup: [zadání C09](../../.assignments/C09_ZADANI_CZ_EN_PODROBNE.html), kroky 0–7.
+**Tým:** BookerDoc (Horák, Rychlý, Krásný). **Stav záznamu:** uzavřeno 2026-12-07 s rozhodnutím CONDITIONAL (§7). Políčka `NOT RUN` zůstávají tam, kde se
+skutečně neběželo; nic zde není předvyplněný PASS. Postup: [zadání C09](../../.assignments/C09_ZADANI_CZ_EN_PODROBNE.html), kroky 0–7.
 
 ## 0. Change Card převzatá z C08 (zpětně sestavená)
 
@@ -41,7 +41,8 @@ Ověřit: `git diff --stat 1b3c1fb..<RC> -- apps apps/api/prisma docs`.
 | --- | --- |
 | Schválení před merge | Jan Horák (`ethanjojo`) schválil PR #14 Daniela Krásného. [Schválení](https://github.com/ethanjojo/reservationsystem-swi/pull/14#pullrequestreview-6122320922) je bez textu. |
 | Technické posouzení po merge | [Komentář k PR #14](https://github.com/ethanjojo/reservationsystem-swi/pull/14#issuecomment-7309889267). F1-HTTP ověřuje konflikt a počet potvrzených rezervací samostatným čtením PostgreSQL. Stav `DRAFT` odmítnuté rezervace ověřuje samostatný test běžné kolize. C05-12 ověřuje pořadí chyb DD-05 u Confirm i Approve. |
-| Vypořádání | Popis F1-HTTP je upřesněný v §3. Automatizovaný F3 mutation check prošel v [CI pro C12](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46555052047). Obsahové posouzení vlastním vyjádřením člena týmu zůstává k doložení. |
+| Vyjádření vlastníka F1–F3 | Štěpán Rychlý, [komentář k PR #14](https://github.com/ethanjojo/reservationsystem-swi/pull/14#issuecomment-7490441814), 2026-12-07: souhlasí s oběma body technického posouzení (F1 čte uložený stav samostatným dotazem, `DRAFT` odmítnuté rezervace hlídá test REQ-03, C05-12 pokrývá obě kolize pořadí z DD-05 u Confirm i Approve), souhlasí s posunem §7 z HOLD na CONDITIONAL, „vlastní připomínku nemám, nic blokujícího jsem nenašel“. |
+| Vypořádání | Popis F1-HTTP upřesněn v §3. F3 mutation check prošel v CI ([běh 46555052047](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46555052047), [46638425247](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46638425247)). Posouzení vychází ze statické kontroly a CI, nikoli z nového ručního běhu. Texty review a CI běhů jsou přiloženy v [c09-pr14-review-extract.md](../evidence/c09-pr14-review-extract.md). |
 
 ## 3. Testy (expected před během, actual po běhu)
 
@@ -91,7 +92,7 @@ Viz [rc-manifest.md](rc-manifest.md).
 
 | | |
 | --- | --- |
-| Stav | **CONDITIONAL (navrženo, tým potvrdí)**. Důkazy: CI zelené na `ba0fc0f`, čistý checkout PASS (D. Krásný na `ba0fc0f`, druhý člen J. Horák na `7dc51ad`), schválení před merge a technické posouzení po merge (§2), spec v0.2 schválena ústně J. Horákem (I-02). Podmínky zůstávají: písemné schválení v0.2 v PR (I-02), obsahové posouzení vlastním vyjádřením člena týmu, push tagu `c09-rc1`, obnova po ztrátě celého volume NOT VERIFIED (zkouška dump/restore do druhé DB prošla) |
-| Owner | navrženo: Štěpán Rychlý (tým potvrdí) |
-| Chybějící důkazy | vyjádření člena týmu k technickému posouzení (§2), běh F3 skriptu v CI po merge C12, push tagu `c09-rc1` |
-| Změna rozhodnutí | zelený `verify.mjs` na RC commitu v CI + log z čistého checkoutu + review disposition |
+| Stav | **CONDITIONAL** (potvrzeno vlastníkem Š. Rychlým 2026-12-07, viz §2). Důkazy: CI zelené na `ba0fc0f` a na větvi C12 včetně F3 a C04 kroků ([extrakt](../evidence/c09-pr14-review-extract.md)), dva čisté checkouty (D. Krásný na `ba0fc0f`, J. Horák na vlastním stroji na `7dc51ad`), schválení PR #14 před merge a technické posouzení J. Horáka po merge, vyjádření vlastníka F1–F3, validace C12 ([záznam](../evidence-and-evolution.md#c12--validace-provedení)) |
+| Podmínky | (1) písemné schválení spec v0.2 v PR nebo issue (I-02, zatím jen ústní od J. Horáka), (2) publikování tagu `c09-rc1` (`ba0fc0f`) na GitHub, (3) přiznaná omezení: souběh 10 požadavků občas vrací 500 místo 409 ([C04](../c04/quality-measurement.md)), obnova po ztrátě celého volume NOT VERIFIED (dump/restore do druhé DB prošel), notifikace jen stub, identita jen demo tokeny, jeden externí proxy účastník v C12 |
+| Owner | Štěpán Rychlý |
+| Co změní rozhodnutí na READY | podmínky (1) a (2) splněny a tým to potvrdí písemně (komentář v PR #17 nebo issue). Omezení (3) zůstávají vyjmenovaná jako známá omezení stanoveného rozsahu |

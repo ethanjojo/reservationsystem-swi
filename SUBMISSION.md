@@ -1,14 +1,12 @@
 # Final project submission / Závěrečné odevzdání
 
-> **DRAFT.** Položky `TODO(tým)` doplní tým. Nic zde není předvyplněný úspěch; chybějící nebo neověřené je označeno.
-
 ## 1. Identification / Identifikace
 
 - Project / reservation domain: BookerDoc, rezervace termínů u lékařů
 - Team / exercise group: BookerDoc (Horák, Rychlý, Krásný) / cvičení úterý 12:30
 - Members (name, student ID): Jan Horák (HOR0590), Štěpán Rychlý (RYC0095), Daniel Krásný (KRA0718)
 - Repository URL: https://github.com/ethanjojo/reservationsystem-swi
-- Final submitted commit/tag: TODO(tým): hash posledního commitu ZIPu doplnit po finálním pushi (SUBMISSION.md sám svůj commit obsahovat nemůže, rozdíl oproti ZIPu uvést zde). Release candidate: tag `c09-rc1` = `ba0fc0f` (push provede tým). Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [druhý člen týmu](docs/evidence/c09-clean-checkout-linux-horak.txt))
+- Final submitted commit/tag: tag `c12-final` (ZIP je vytvořen z tohoto tagu příkazem `git archive`, bez `.git`, `.env` a pracovních složek; hash zjistíte `git rev-parse c12-final`). Release candidate: tag `c09-rc1` = `ba0fc0f` (produkční kód se po něm nezměnil, od RC přibyla jen dokumentace, evidence, skripty `mutation-check-f3.mjs`, `quality/` měření a CI kroky). Ověřený commit `ba0fc0f` (viz [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [druhý člen týmu](docs/evidence/c09-clean-checkout-linux-horak.txt))
 - Build, run, test instructions: [README.md](README.md), sekce „Spuštění“ a „C09 — čistý checkout“; jeden příkaz `node scripts/verify.mjs`
 - Test data/configuration instructions: `.env.example` (demo tokeny), `npm run db:seed`; testovací DB `bookerdoc_test` (README)
 
@@ -54,7 +52,7 @@
 | C06 | [assessment-holy-trio.md](docs/c06/assessment-holy-trio.md) (hodnocení jiného týmu), [vypořádání F1–F3](docs/evidence-and-evolution.md#c07--vypořádání-c06-findings) |
 | C07/C08 (CP1) | [technical-design-review.md](docs/c08/technical-design-review.md), [registr rizik](docs/evidence-and-evolution.md#registr-rizik--c07c08), [status report](docs/c08/C08_Project_Status_BookerDoc.pptx), tag `c08-reporting-baseline` |
 | C08 | Controlled Change: rekonstruováno zpětně v [C09 záznamu §0](docs/c09/c09-release-record.md). Gap: samostatná Change Card nebyla |
-| C09 | [release record](docs/c09/c09-release-record.md), [manifest](docs/c09/rc-manifest.md), [verify](docs/evidence/c09-verify-ba0fc0f.txt), [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [clean checkout druhého člena](docs/evidence/c09-clean-checkout-linux-horak.txt), [mutation](docs/evidence/c09-mutation-check.txt). CI zelené na `ba0fc0f` ([run](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067)), PR #14 schválen před merge, [technické posouzení doplněno po merge](docs/c09/c09-release-record.md#2-peer-review). Zbývá vyjádření člena týmu a publikování tagu RC |
+| C09 | [release record](docs/c09/c09-release-record.md), [manifest](docs/c09/rc-manifest.md), [verify](docs/evidence/c09-verify-ba0fc0f.txt), [clean checkout](docs/evidence/c09-clean-checkout-linux.txt), [clean checkout druhého člena](docs/evidence/c09-clean-checkout-linux-horak.txt), [mutation](docs/evidence/c09-mutation-check.txt). CI zelené na `ba0fc0f` ([run](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067)), PR #14 schválen před merge, po merge technické posouzení (J. Horák) a vyjádření vlastníka F1–F3 (Š. Rychlý), texty v [c09-pr14-review-extract.md](docs/evidence/c09-pr14-review-extract.md). CI zelené i na větvi C12 (F3 a C04 kroky). Zbývá publikování tagu RC |
 | C10 | [C10 — Provozní situace a logy](docs/evidence-and-evolution.md#c10--provozní-situace-a-logy) |
 | C11 | [Plán validace A–D](docs/evidence-and-evolution.md#c11--plán-validace-ad) |
 | C12 | [C12 — Validace (provedení)](docs/evidence-and-evolution.md#c12--validace-provedení), [záznam sezení](docs/evidence/c12-validation-session.txt). Metody A a C provedeny 2026-12-01 s externím účastníkem, B a D `NOT RUN` |
@@ -63,5 +61,5 @@
 
 - What can actually be delivered and demonstrated: celý tok Create → Confirm → Approve/Reject → Cancel přes API a web UI, ověřený testy proti PostgreSQL ([verify log](docs/evidence/c09-verify-ba0fc0f.txt)) a smoke během čistého checkoutu. Validace C12 (1 externí účastník): úlohy A1 a A2 prošly podle oracle, nálezy (název tlačítka „Potvrdit rezervaci“, pozdní sdělení 24h pravidla) jsou v [C12 záznamu](docs/evidence-and-evolution.md#c12--validace-provedení).
 - Most important engineering decision and trade-off: ADR-007 (jediný vlastník přechodů) a ADR-006 (transakční outbox, at-least-once, stub dodavatel).
-- Still incomplete / not verified: viz §3 omezení; vyjádření člena týmu k technickému posouzení C09, RC tag; písemné schválení spec v0.2 v PR chybí (I-02, ústně potvrzeno).
-- Release decision: TODO(tým): tým je ochoten **READY** za podmínky, že jsou vyřízeny: vyjádření člena týmu k technickému posouzení PR #14, push a zelené CI, hash finálního commitu. Do té doby **CONDITIONAL**. Důkazy: [verify](docs/evidence/c09-verify-ba0fc0f.txt), [CI](https://github.com/ethanjojo/reservationsystem-swi/actions/runs/46537548067), [čisté checkouty](docs/evidence/c09-clean-checkout-linux-horak.txt), [C12](docs/evidence/c12-validation-session.txt). Omezení: souběh 10 požadavků (500 místo 409), proxy účastník v C12, stub notifikací.
+- Still incomplete / not verified: viz §3 omezení; publikování tagu `c09-rc1`; písemné schválení spec v0.2 v PR chybí (I-02, ústně potvrzeno).
+- Release decision: **CONDITIONAL** pro stanovený rozsah (lokální demo, syntetická data, jedna instance, demo tokeny, stub notifikací). Důvody: celý tok je ověřen testy proti PostgreSQL ([verify](docs/evidence/c09-verify-ba0fc0f.txt)), CI je zelené včetně F3 a C04 kroků ([extrakt](docs/evidence/c09-pr14-review-extract.md)), dva čisté checkouty na různých strojích ([D. Krásný](docs/evidence/c09-clean-checkout-linux.txt), [J. Horák](docs/evidence/c09-clean-checkout-linux-horak.txt)), review PR #14 s vyjádřením vlastníka F1–F3, validace C12 ([záznam](docs/evidence/c12-validation-session.txt)). Podmínky: písemné schválení spec v0.2 (I-02, zatím ústní), publikovaný tag `c09-rc1`. Známá omezení: při 10 souběžných Confirm občas HTTP 500 místo 409 (data konzistentní, [C04](docs/c04/quality-measurement.md)), obnova po ztrátě volume NOT VERIFIED, jediný proxy účastník v C12, stub notifikací. Rozhodnutí potvrdil vlastník Š. Rychlý 2026-12-07 ([§7 C09](docs/c09/c09-release-record.md#7-rozhodnutí)).
