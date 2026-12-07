@@ -1,0 +1,19 @@
+C04 measurement | node 24.14.1 | PostgreSQL 17.9 bookerdoc_test | npm run measure:c04 | commit 2510d8e + uncommitted measurement changes
+
+## Last batch, 40 runs (earlier batches, 77 runs, are not retained as logs: 1 of 1, 0 of 6, 2 of 30 and 8 of 40 runs failing; overall 13 of 117 runs had a K2 failure; K1 never failed) (each: 20 rounds x 10 concurrent confirms); distinct results, count first
+      1 rounds=20 concurrent=10 winners=19 conflicts=171 safetyViolations=0 contractViolations=1
+      1 rounds=20 concurrent=10 winners=20 conflicts=176 safetyViolations=0 contractViolations=1
+     38 rounds=20 concurrent=10 winners=20 conflicts=180 safetyViolations=0 contractViolations=0
+
+## failure types logged by the API in the failing runs (P2034 = Prisma write conflict/deadlock, P2028 = transaction error)
+logged failure types: P2034 x9, P2028 x1 
+logged failure types: P2034 x4 
+
+## Sanity: reservation_no_overlap dropped on bookerdoc_test, then restored and verified
+ALTER TABLE
+C04 measurement: rounds=20 concurrent=10 winners=200 conflicts=0 safetyViolations=20 contractViolations=20
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+     60|     console.log(`C04 measurement: rounds=${ROUNDS} concurrent=${CONCUR…
+      Tests  1 failed (1)
+ALTER TABLE
+EXCLUDE USING gist ("doctorId" WITH =, tstzrange("startsAt", "endsAt", '[)'::text) WITH &&) WHERE ((status = 'CONFIRMED'::"ReservationStatus"))

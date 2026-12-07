@@ -1,4 +1,4 @@
-# BookerDoc — rezervace termínů u lékařů (stav C08 / CP1)
+# BookerDoc — rezervace termínů u lékařů (finální odevzdání, C01–C12)
 
 Rezervace termínů u lékařů. Tým: **Jan Horák** ([ethanjojo](https://github.com/ethanjojo)),
 **Štěpán Rychlý** ([stepanrychly](https://github.com/stepanrychly)), **Daniel Krásný** ([DanielKrasny](https://github.com/DanielKrasny)).
@@ -8,6 +8,8 @@ Normativní chování je stále [Specification Baseline v0.2](docs/c02/v02.md). 
 
 ## Dokumentace podle etap
 
+- C04: [Quality & Measurement: konzistence při souběhu](docs/c04/quality-measurement.md).
+- C12: [Validace (A + C provedeno 2026-12-01)](docs/evidence-and-evolution.md#c12--validace-provedení), [závěrečné odevzdání](SUBMISSION.md).
 - C11: [Plán validace A–D (připraveno, bez výsledků)](docs/evidence-and-evolution.md#c11--plán-validace-ad).
 - C09: [release record](docs/c09/c09-release-record.md), [RC manifest](docs/c09/rc-manifest.md), [čistý checkout](#c09--čistý-checkout-a-release-candidate).
 - C08: [Technical Design Review](docs/c08/technical-design-review.md), [Project Status Report (PPTX)](docs/c08/C08_Project_Status_BookerDoc.pptx), [registr rizik](docs/evidence-and-evolution.md#registr-rizik--c07c08).
@@ -53,6 +55,7 @@ Pacient: výběr lékaře, služby a volného času → potvrzení/zrušení; l�
 `npm run dev:api`, `npm run dev:web`. Testy webu: `npm test -w @bookerdoc/web`. UI nerozhoduje o přechodech stavů (ADR-007);
 API navíc nově poskytuje čtecí endpointy `GET /doctors` a `GET /reservations`.
 Na macOS bez Docker v PATH: `export PATH="/Applications/Docker.app/Contents/Resources/bin:$PATH"`.
+Linux: pokud je výchozí Node novější než 24 (např. 26), použijte `nvm use 24` (`.nvmrc`) nebo dejte Node 24 na začátek `PATH`; `engine-strict` jinak `npm ci` odmítne.
 Windows (ověřeno 3. 11. 2026 čistým clone): příkazy spouštějte v Git Bash, nejdřív zapněte Docker Desktop
 (`docker version` musí ukázat Server). `node -v` musí být 24.x: kvůli `engine-strict=true` skončí `npm ci`
 se starším Node chybou `EBADENGINE` a vitest 5 ani Prisma 7 na Node 20.17 neběží. Bez možnosti instalace
@@ -80,6 +83,9 @@ node scripts/mutation-check.mjs     # C06 F1: mutant '[]' musí být zabit, cons
 ```
 
 Smoke: `npm run start -w @bookerdoc/api` a v druhém terminálu `npm run demo:c02`; web `npm run dev:web`.
+Pro web musí API (`start` nebo `dev:api`) zůstat spuštěné, protože `dev:web` k němu přeposílá `/api`. `demo:c02` zapisuje do **vývojové** DB
+(`bookerdoc`) a nechává tam rezervace CANCELLED/REJECTED; před čistým během (např. validace s uživatelem) databázi znovu naplňte
+(`docker compose down --volumes` jen pro vývojovou DB, pak `docker compose up -d --wait`, `npm run db:migrate`, `npm run db:seed`).
 Výsledek zapište do `docs/evidence/c09-clean-checkout-<os>.txt` podle šablony. CI (`Project checks`) spouští totéž.
 
 ## Identita a oprávnění
@@ -114,6 +120,8 @@ Vše kromě `/health` vyžaduje `Authorization: Bearer <demo klíč>`.
 |---|---|---|
 | POST /reservations | patientId, doctorId, serviceId, startsAt | 201 DRAFT |
 | GET /availability | query doctorId, serviceId, startsAt | 200 available + startsAt/endsAt, beze změny dat |
+| GET /doctors | jen identita (bearer klíč) | 200 seznam lékařů: id, name, requiresApproval, služby (id, name, durationMinutes), pracovní okna; vidí každý přihlášený aktér |
+| GET /reservations | jen identita | 200 rezervace **aktéra**: pacient své (`patientId`), lékař ty u sebe (`doctorId`), nejnovější první; navíc patientId, doctorId, serviceId a názvy; jen čtení, propadlá žádost se zobrazí jako EXPIRED bez zápisu |
 | GET /reservations/:id | vlastní ID (nebo vlastní lékař) | 200 aktuální rezervace |
 | POST /reservations/:id/confirm | prázdné tělo | 200 CONFIRMED nebo PENDING_APPROVAL; 409 kolize/neplatný stav |
 | POST /reservations/:id/cancel | prázdné tělo | 200 CANCELLED; 409 pozdní zrušení/neplatný stav/expirace |
@@ -132,9 +140,9 @@ Validní availability mimo pracovní okno vrací false. Notifikace po přechodu 
 
 ## Review a omezení
 
-Historie PR: CP1 #4 → v0.1 #5 → v0.2 #6 → integrace #7 → C03 #9 → C05 #10; C07/C08 změny jsou v [PR #12](https://github.com/ethanjojo/reservationsystem-swi/pull/12).
+Historie PR: CP1 #4 → v0.1 #5 → v0.2 #6 → integrace #7 → C03 #9 → C05 #10; C07/C08 změny jsou v [PR #12](https://github.com/ethanjojo/reservationsystem-swi/pull/12); dále webové rozhraní [#13](https://github.com/ethanjojo/reservationsystem-swi/pull/13), C09 [#14](https://github.com/ethanjojo/reservationsystem-swi/pull/14), C10 [#15](https://github.com/ethanjojo/reservationsystem-swi/pull/15), C11 [#16](https://github.com/ethanjojo/reservationsystem-swi/pull/16).
 C01 je uzavřený. Snapshoty `c02-v0.1`, `c02-v0.2`, `c03-architecture`, `c05-detailed-design` a `c08-reporting-baseline`
 zachovávají jednotlivé verze; tag nenahrazuje týmové schválení.
 Pro spuštění historické v0.1 použijte samostatnou databázi, nikoli downgrade databáze migrované na v0.2.
-Produkční autentizace, UI, skutečné e-maily a garance doručení nejsou v rozsahu C02.
+Produkční autentizace, skutečné e-maily a garance doručení nejsou v rozsahu. Při 10 souběžných Confirm na jeden slot občas vrací API 500 místo 409; data zůstávají konzistentní (viz [C04 měření](docs/c04/quality-measurement.md)).
 Známé auditní položky Prisma z C01 jsou popsané v architektonických rozhodnutích a tímto PR se neřeší.

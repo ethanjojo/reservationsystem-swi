@@ -1,0 +1,53 @@
+C12 — záznam sezení (A1, A2, Scénář 1 a 2), účastník P1
+Datum: 2026-12-01, 01:58–02:11 (Europe/Prague)   Prohlížeč: Google Chrome
+Testovaná verze: větev feat/c12-validation-execution, commit 738287855b9a17e5e3f6ca5ed9578091013d75e7 (7382878)
+Instance: izolovaná vývojová DB na samostatné instanci pro externí testování; po sezení omylem smazána, proto níže jen výpisy, které tým pořídil v průběhu.
+Přítomen člen týmu (D. Krásný). Účastník P1: externí osoba, student; je to zástupce (proxy) cílového uživatele, ne skutečný pacient.
+Pomoc od týmu během úkolů: žádná (potvrdil člen týmu). Roli lékaře ve Scénáři 1 provedl člen týmu (D. Krásný): schválil žádost v roli Lékař; P1 pacienta ovládal sám. Pozn.: zpráva P1 níže v bodě 4 formuluje schválení tak, jako by je provedl P1; správně je, že ho provedl člen týmu.
+
+## 1. Zpráva účastníka P1 (doslova, jak byla předána; pomocí LLM pro zápis, aplikaci ovládal P1)
+
+### Úkol A1 + Scénář 1 (cca 01:58–02:05)
+1. Orientace a výběr termínu (01:58–02:00, /rezervace/nova): P1 si přečetl úvodní obrazovku, klikl na „Objednat se“, vybral „Demo lékař“, službu „Konzultace (30 min)“, den 3. 12. 2026 a čas 10:00.
+2. Kontrola shrnutí a koncept (02:01, DRAFT): P1 si všiml upozornění „Tento lékař rezervace schvaluje ručně.“ a klikl na „Pokračovat“. Zobrazila se karta se stavem „Koncept“ („Rezervace je připravena. Potvrďte ji.“).
+3. Odeslání žádosti (02:02, PENDING_APPROVAL): po kliknutí na „Potvrdit rezervaci“ se stav změnil na „Čeká na schválení“ s platností 24 hodin. P1 správně vyhodnotil, že termín ještě není potvrzený a čeká na lékaře.
+4. Schválení lékařem – Scénář 1 (02:04): po přepnutí role na Lékař a kliknutí na „Schválit“ se stav změnil na „Potvrzeno“ (CONFIRMED).
+5. Ověření pacientem (02:05): po přepnutí zpět na Pacient v „Moje rezervace“ (/rezervace) vidí termín čtvrtek 3. prosince 2026 v 10:00–10:30 jako „Potvrzeno“.
+
+### Úkol A2 (cca 02:06–02:08)
+1. V „Moje rezervace“ P1 našel termín „pátek 4. prosince 2026 v 14:00–14:30“ (Potvrzeno) a klikl na „Zrušit rezervaci“.
+2. Prošel potvrzovací dialog s upozorněním na 24hodinové pravidlo a zrušení potvrdil.
+3. Stav karty se změnil na „Zrušeno“ (CANCELLED).
+
+### Ověření pravidla < 24 h v UI – Scénář 2 (cca 02:09–02:11)
+U termínu „úterý 1. prosince 2026 v 10:00–10:30“ (< 24 h před začátkem) bylo tlačítko „Zrušit rezervaci“ aktivní. Po potvrzení dialogu API zrušení odmítlo a UI vypsalo „Potvrzenou rezervaci lze zrušit nejpozději 24 hodin předem.“, termín zůstal „Potvrzeno“.
+
+### Posouzení scénářů (odpovědi P1)
+Scénář 1 (žádost → čekání → schválení lékařem → závazný termín)
+- Dostatečně jasný, abyste mu důvěřovali? Spíše ano (s výhradou). Informace o ručním schvalování je už v souhrnu a po odeslání je zobrazen stav „Čeká na schválení“ včetně platnosti žádosti.
+- Co by chybělo? E-mailové nebo SMS upozornění, aby pacient nemusel ručně sledovat web, jestli lékař žádost už schválil.
+- Odpovídá to očekávání? Částečně ano. Schvalování ordinací je běžné, ale pojmenování tlačítka „Potvrdit rezervaci“ v kroku konceptu je matoucí; pro pacienta jde u takového lékaře teprve o odeslání žádosti („Odeslat žádost“).
+- Vzal byste to do ordinace? Co by vadilo? Ano, po drobných úpravách textů a doplnění notifikací. Vadila by nejednoznačnost tlačítka „Potvrdit rezervaci“ a chybějící upozornění po schválení či zamítnutí.
+Scénář 2 (pravidlo 24 hodin)
+- Přijatelné a včas sdělené? Pravidlo je přijatelné, ale není sdělené dostatečně včas. V UI se o něm uživatel dozví až v potvrzovacím dialogu při pokusu o zrušení; u rezervace < 24 h navíc tlačítko „Zrušit rezervaci“ zůstává aktivní a chyba se objeví až po potvrzení dialogu.
+- Co byste čekal? Informaci o 24hodinovém limitu už při objednávání a u termínu < 24 h neaktivní tlačítko zrušení s vysvětlením přímo na kartě (včetně odkazu na telefonický kontakt ordinace).
+
+## 2. Oracle týmu (pořízeno členem týmu během sezení, nezávisle na UI)
+
+psql (SELECT na tabulku Reservation, časy Europe/Prague):
+    id    |  status   |       starts        |         created         |        requested        |         expires
+----------+-----------+---------------------+-------------------------+-------------------------+-------------------------
+ 2e3d25a4 | CANCELLED | 2026-12-04 14:00:00 | 2026-12-01 01:55:14.291 | 2026-12-01 01:55:21.317 | 2026-12-02 01:55:21.317
+ b6f6c8a8 | CONFIRMED | 2026-12-01 10:00:00 | 2026-12-01 01:56:08.35  | 2026-12-01 01:56:15.359 | 2026-12-01 10:00:00
+ f62fdb82 | CONFIRMED | 2026-12-03 10:00:00 | 2026-12-01 02:01:12.634 | 2026-12-01 02:02:27.343 | 2026-12-02 02:02:27.343
+
+GET /availability
+- A1, 2026-12-03T10:00:00+01:00: {"available": false, "startsAt": "2026-12-03T09:00:00.000Z", "endsAt": "2026-12-03T09:30:00.000Z"}
+- A2, 2026-12-04T14:00:00+01:00: {"available": true,  "startsAt": "2026-12-04T13:00:00.000Z", "endsAt": "2026-12-04T13:30:00.000Z"}
+
+Vazba na předem daná kritéria (C11):
+- A1: f62fdb82 = CONFIRMED a slot obsazený (available:false). Podmínku „účastník správně řekne, že před schválením termín jistý není“ zpráva uvádí (bod 3), doslovný citát není přiložen.
+- A2: 2e3d25a4 = CANCELLED a slot volný (available:true).
+- C1 (3): po schválení CONFIRMED a slot obsazený: splněno. C1 (4): approvalExpiresAt = min(žádost + 24 h, začátek): f62fdb82 žádost 02:02:27 → expires 02:02:27 o den později (shoda); b6f6c8a8 začátek 10:00 před +24 h → expires 10:00:00 (shoda).
+- C2 (1) a (2): zrušení ≥ 24 h (A2) CANCELLED; < 24 h (b6f6c8a8) zůstalo CONFIRMED, odmítnutí zachyceno v UI.
+- Nezachyceno: C1 (2) (čekající žádost neblokuje slot během čekání), čas schválení v DB, přesný HTTP kód odmítnutí < 24 h (jen text v UI), stav b6f6c8a8 byl odečten ze snímku výše, ne po samostatném dotazu po odmítnutí.
