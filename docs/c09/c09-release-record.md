@@ -1,7 +1,7 @@
 # C09 — Integration, CI and Release Record
 
 **Tým:** BookerDoc (Horák, Rychlý, Krásný). **Stav záznamu:** uzavřeno 2026-12-07 s rozhodnutím CONDITIONAL (§7). Políčka `NOT RUN` zůstávají tam, kde se
-skutečně neběželo; nic zde není předvyplněný PASS. Postup: [zadání C09](../../.assignments/C09_ZADANI_CZ_EN_PODROBNE.html), kroky 0–7.
+skutečně neběželo; nic zde není předvyplněný PASS. Postup: zadání C09, kroky 0–7.
 
 ## 0. Change Card převzatá z C08 (zpětně sestavená)
 
